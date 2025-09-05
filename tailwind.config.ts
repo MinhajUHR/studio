@@ -19,8 +19,8 @@ const config = {
     },
     extend: {
       fontFamily: {
-        sans: ["var(--font-inter)"],
-        headline: ["var(--font-poppins)"],
+        sans: ["var(--font-pt-sans)"],
+        headline: ["var(--font-pt-sans)"],
       },
       colors: {
         border: "hsl(var(--border))",
