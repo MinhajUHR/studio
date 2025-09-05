@@ -19,21 +19,33 @@ import UpdateBioDialog from "@/components/update-bio-dialog";
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [userImage, setUserImage] = useState<string | null>(null);
+  const [username, setUsername] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [isBioDialogOpen, setIsBioDialogOpen] = useState(false);
 
   useEffect(() => {
     const role = localStorage.getItem("userRole");
+    const signedUpUser = localStorage.getItem("signedUpUser");
+    
     if (!role) {
       router.push("/login");
     } else {
       setUserRole(role);
+      if (signedUpUser) {
+        const userData = JSON.parse(signedUpUser);
+        setUserImage(userData.picture || null);
+        setUsername(userData.signedUpUsername || role);
+      } else {
+        setUsername(role);
+      }
       setIsLoading(false);
     }
   }, [router]);
 
   const handleLogout = () => {
     localStorage.removeItem("userRole");
+    localStorage.removeItem("signedUpUser");
     router.push("/login");
   };
 
@@ -71,11 +83,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Avatar>
                   <AvatarImage
-                    src={`https://i.pravatar.cc/150?u=${userRole}`}
+                    src={userImage || `https://i.pravatar.cc/150?u=${username}`}
                     alt="@user"
                   />
                   <AvatarFallback>
-                    {userRole?.[0].toUpperCase()}
+                    {username?.[0].toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Toggle user menu</span>
@@ -85,7 +97,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="capitalize cursor-pointer">
-                {userRole} Profile
+                {username} Profile
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setIsBioDialogOpen(true)} className="cursor-pointer">
                 <User className="mr-2 h-4 w-4" />
