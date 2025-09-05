@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Star } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 // Mock data
 const MOCK_USER_DATA = {
@@ -39,8 +39,6 @@ const BOTTLE_SIZES = [
   { id: "s5l", label: "5L" },
   { id: "s8l", label: "8L" },
 ] as const;
-
-const bottleSizeIds = BOTTLE_SIZES.map(item => item.id);
 
 const deliverySchema = z.object({
   address: z.string().min(5, "Please enter a valid address."),
@@ -80,7 +78,6 @@ export default function RequestDeliveryDialog({
 }: RequestDeliveryDialogProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const [userPoints] = useState(MOCK_USER_DATA.points);
 
   const form = useForm<DeliveryFormValues>({
     resolver: zodResolver(deliverySchema),
@@ -195,7 +192,7 @@ export default function RequestDeliveryDialog({
                     />
                   ))}
                 </div>
-                <FormMessage>{form.formState.errors.bottles?.message}</FormMessage>
+                <FormMessage>{form.formState.errors.bottles?.message || form.formState.errors.bottles?.root?.message}</FormMessage>
               </FormItem>
 
               <DialogFooter>
