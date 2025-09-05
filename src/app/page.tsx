@@ -33,7 +33,7 @@ export default function SplashPage() {
           `}
         >
           <div className="flex flex-col items-center">
-            <h1 className="text-6xl md:text-8xl font-headline font-bold text-white">
+            <h1 className="text-6xl md:text-8xl font-headline font-bold text-primary">
               বাঁচো
             </h1>
             <Leaf className="h-12 w-12 text-primary mt-2" />
