@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Leaf } from "lucide-react";
 
 export default function SplashPage() {
   const router = useRouter();
@@ -24,10 +23,9 @@ export default function SplashPage() {
         >
           বাঁচো
         </h1>
-        <Leaf
-          className="w-12 h-12 md:w-16 md:h-16 text-primary mt-4 opacity-0 animate-fade-in"
-          style={{ animationDelay: "1.0s" }}
-        />
+        <div className="sec-loading mt-4 opacity-0 animate-fade-in" style={{ animationDelay: '1.0s' }}>
+          <div className="one"></div>
+        </div>
         <p
           className="mt-4 text-lg md:text-xl text-accent opacity-0 animate-fade-in"
           style={{ animationDelay: "1.8s" }}
