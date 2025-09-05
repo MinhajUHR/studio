@@ -19,12 +19,23 @@ import { Loader2, Recycle } from "lucide-react";
 
 // Mock auth function
 const authenticate = (username, password) => {
-  // In a real app, this would be an API call
+  // Check hardcoded users first
   if (username === "admin" && password === "adminpass")
     return { role: "admin" };
   if (username === "user" && password === "userpass") return { role: "user" };
   if (username === "delivery" && password === "deliverypass")
     return { role: "delivery" };
+  
+  // Check for newly registered users in localStorage
+  const signedUpUser = localStorage.getItem("signedUpUser");
+  if (signedUpUser) {
+    const { signedUpUsername, signedUpPassword } = JSON.parse(signedUpUser);
+    if (username === signedUpUsername && password === signedUpPassword) {
+      // For this demo, new users are assigned the 'user' role
+      return { role: "user" };
+    }
+  }
+
   return null;
 };
 

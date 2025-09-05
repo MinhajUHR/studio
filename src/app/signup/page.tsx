@@ -32,7 +32,15 @@ export default function SignupPage() {
     // Simulate network delay for signup
     setTimeout(() => {
       // In a real app, this would be an API call to register the user.
-      // Here, we'll just show a success message and redirect.
+      // Here, we'll save the new user to localStorage for the demo.
+      localStorage.setItem(
+        "signedUpUser",
+        JSON.stringify({
+          signedUpUsername: username,
+          signedUpPassword: password,
+        })
+      );
+
       toast({
         title: "Signup Successful",
         description: "You can now log in with your new account.",
