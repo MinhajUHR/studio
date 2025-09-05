@@ -12,9 +12,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LogOut, Recycle, User } from "lucide-react";
+import { Landmark, LogOut, Recycle, User } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import UpdateBioDialog from "@/components/update-bio-dialog";
+import WithdrawalDialog from "@/components/withdrawal-dialog";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -23,6 +24,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [username, setUsername] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [isBioDialogOpen, setIsBioDialogOpen] = useState(false);
+  const [isWithdrawalDialogOpen, setIsWithdrawalDialogOpen] = useState(false);
 
   useEffect(() => {
     const role = localStorage.getItem("userRole");
@@ -103,6 +105,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <User className="mr-2 h-4 w-4" />
                 <span>Update Bio</span>
               </DropdownMenuItem>
+               <DropdownMenuItem onClick={() => setIsWithdrawalDialogOpen(true)} className="cursor-pointer">
+                <Landmark className="mr-2 h-4 w-4" />
+                <span>Withdraw</span>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
                 <LogOut className="mr-2 h-4 w-4" />
@@ -118,6 +124,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <UpdateBioDialog
         isOpen={isBioDialogOpen}
         setIsOpen={setIsBioDialogOpen}
+      />
+      <WithdrawalDialog
+        isOpen={isWithdrawalDialogOpen}
+        setIsOpen={setIsWithdrawalDialogOpen}
       />
     </div>
   );
