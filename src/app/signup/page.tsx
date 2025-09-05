@@ -38,6 +38,8 @@ export default function SignupPage() {
         JSON.stringify({
           signedUpUsername: username,
           signedUpPassword: password,
+          mobile: mobile,
+          address: ""
         })
       );
 
