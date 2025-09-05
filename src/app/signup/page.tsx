@@ -37,7 +37,7 @@ export default function SignupPage() {
         title: "Signup Successful",
         description: "You can now log in with your new account.",
       });
-      router.push("/");
+      router.push("/login");
       setIsLoading(false);
     }, 1000);
   };
@@ -98,7 +98,7 @@ export default function SignupPage() {
         <CardFooter className="flex justify-center text-sm">
           <p>
             Already have an account?{" "}
-            <Link href="/" className="underline text-primary">
+            <Link href="/login" className="underline text-primary">
               Log in
             </Link>
           </p>

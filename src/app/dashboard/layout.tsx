@@ -23,7 +23,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     const role = localStorage.getItem("userRole");
     if (!role) {
-      router.push("/");
+      router.push("/login");
     } else {
       setUserRole(role);
       setIsLoading(false);
@@ -32,7 +32,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   const handleLogout = () => {
     localStorage.removeItem("userRole");
-    router.push("/");
+    router.push("/login");
   };
 
   if (isLoading) {

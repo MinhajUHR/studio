@@ -17,7 +17,7 @@ export default function Dashboard() {
     if (role) {
       setUserRole(role);
     } else {
-      router.push("/");
+      router.push("/login");
     }
     setIsLoading(false);
   }, [router]);
@@ -44,7 +44,7 @@ export default function Dashboard() {
       return <DeliveryForm />;
     default:
       // Fallback for unknown roles
-      router.push("/");
+      router.push("/login");
       return null;
   }
 }
