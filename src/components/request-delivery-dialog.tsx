@@ -25,7 +25,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Star } from "lucide-react";
-import { Checkbox } from "./ui/checkbox";
 
 // Mock data
 const MOCK_USER_DATA = {
@@ -33,22 +32,40 @@ const MOCK_USER_DATA = {
 };
 
 const BOTTLE_SIZES = [
-  { id: "250ml", label: "250ml" },
-  { id: "500ml", label: "500ml" },
-  { id: "1l", label: "1L" },
-  { id: "2l", label: "2L" },
-  { id: "5l", label: "5L" },
-  { id: "8l", label: "8L" },
-];
+  { id: "s250ml", label: "250ml" },
+  { id: "s500ml", label: "500ml" },
+  { id: "s1l", label: "1L" },
+  { id: "s2l", label: "2L" },
+  { id: "s5l", label: "5L" },
+  { id: "s8l", label: "8L" },
+] as const;
+
+const bottleSizeIds = BOTTLE_SIZES.map(item => item.id);
 
 const deliverySchema = z.object({
   address: z.string().min(5, "Please enter a valid address."),
-  bottleSizes: z
-    .array(z.string())
-    .refine((value) => value.some((item) => item), {
-      message: "You have to select at least one bottle size.",
-    }),
+  bottles: z.record(z.coerce.number().min(0).default(0))
+    .refine(
+      (bottles) => {
+        return Object.values(bottles).some((qty) => qty > 0);
+      },
+      {
+        message: "You must enter a quantity for at least one bottle size.",
+        path: ["bottles"],
+      }
+    )
+    .refine(
+      (bottles) => {
+        const totalBottles = Object.values(bottles).reduce((sum, qty) => sum + qty, 0);
+        return totalBottles >= 10;
+      },
+      {
+        message: "The total number of bottles must be at least 10.",
+        path: ["bottles"],
+      }
+    ),
 });
+
 
 type DeliveryFormValues = z.infer<typeof deliverySchema>;
 
@@ -69,7 +86,14 @@ export default function RequestDeliveryDialog({
     resolver: zodResolver(deliverySchema),
     defaultValues: {
       address: "",
-      bottleSizes: [],
+      bottles: {
+        s250ml: 0,
+        s500ml: 0,
+        s1l: 0,
+        s2l: 0,
+        s5l: 0,
+        s8l: 0,
+      }
     },
   });
 
@@ -80,7 +104,14 @@ export default function RequestDeliveryDialog({
         const userData = JSON.parse(signedUpUser);
         form.reset({
           address: userData.address || "",
-          bottleSizes: [],
+          bottles: {
+            s250ml: 0,
+            s500ml: 0,
+            s1l: 0,
+            s2l: 0,
+            s5l: 0,
+            s8l: 0,
+          }
         });
       }
     }
@@ -90,10 +121,12 @@ export default function RequestDeliveryDialog({
     setIsLoading(true);
     console.log("Delivery Request:", data);
 
+    const totalBottles = Object.values(data.bottles).reduce((sum, qty) => sum + qty, 0);
+
     setTimeout(() => {
       toast({
         title: "Delivery Request Submitted",
-        description: `We've received your request. A delivery agent will be in touch shortly to confirm pickup from: ${data.address}`,
+        description: `We've received your request for ${totalBottles} bottles. A delivery agent will be in touch shortly to confirm pickup from: ${data.address}`,
       });
       setIsLoading(false);
       setIsOpen(false);
@@ -102,26 +135,15 @@ export default function RequestDeliveryDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Request a Delivery Pickup</DialogTitle>
           <DialogDescription>
             Schedule a pickup for your collected bottles. Our agent will collect
-            them from your address.
+            them from your address. (Min. 10 bottles total)
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-4">
-          <div className="p-4 rounded-lg bg-secondary text-center">
-            <div className="text-sm text-secondary-foreground font-medium">
-              Your available bottles for collection
-            </div>
-            <div className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-2">
-              {userPoints.toLocaleString()} <Star className="h-6 w-6" />
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              (Minimum 10 bottles required for delivery)
-            </p>
-          </div>
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
@@ -143,64 +165,43 @@ export default function RequestDeliveryDialog({
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="bottleSizes"
-                render={() => (
-                  <FormItem>
-                    <div className="mb-4">
-                      <FormLabel className="text-base">Bottle Sizes</FormLabel>
-                      <FormDescription>
-                        Select the sizes of bottles you are returning.
-                      </FormDescription>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2">
-                    {BOTTLE_SIZES.map((item) => (
-                      <FormField
-                        key={item.id}
-                        control={form.control}
-                        name="bottleSizes"
-                        render={({ field }) => {
-                          return (
-                            <FormItem
-                              key={item.id}
-                              className="flex flex-row items-start space-x-3 space-y-0"
-                            >
-                              <FormControl>
-                                <Checkbox
-                                  checked={field.value?.includes(item.id)}
-                                  onCheckedChange={(checked) => {
-                                    return checked
-                                      ? field.onChange([
-                                          ...field.value,
-                                          item.id,
-                                        ])
-                                      : field.onChange(
-                                          field.value?.filter(
-                                            (value) => value !== item.id
-                                          )
-                                        );
-                                  }}
-                                />
-                              </FormControl>
-                              <FormLabel className="font-normal">
-                                {item.label}
-                              </FormLabel>
-                            </FormItem>
-                          );
-                        }}
-                      />
-                    ))}
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <FormItem>
+                <div className="mb-4">
+                  <FormLabel className="text-base">Bottle Sizes & Quantities</FormLabel>
+                  <FormDescription>
+                    Enter the number of bottles for each size.
+                  </FormDescription>
+                </div>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                  {BOTTLE_SIZES.map((item) => (
+                    <FormField
+                      key={item.id}
+                      control={form.control}
+                      name={`bottles.${item.id}`}
+                      render={({ field }) => (
+                        <FormItem className="space-y-1">
+                          <FormLabel className="font-normal text-sm">{item.label}</FormLabel>
+                          <FormControl>
+                             <Input 
+                               type="number" 
+                               min="0"
+                               placeholder="0"
+                               {...field}
+                               onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)}
+                             />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  ))}
+                </div>
+                <FormMessage>{form.formState.errors.bottles?.message}</FormMessage>
+              </FormItem>
 
               <DialogFooter>
                 <Button
                   type="submit"
-                  disabled={isLoading || userPoints < 10}
+                  disabled={isLoading}
                   className="w-full"
                 >
                   {isLoading && (
@@ -209,11 +210,6 @@ export default function RequestDeliveryDialog({
                   {isLoading ? "Submitting..." : "Request for Delivery"}
                 </Button>
               </DialogFooter>
-              {userPoints < 10 && (
-                <p className="text-center text-sm text-destructive">
-                  You need at least 10 bottles to request a delivery.
-                </p>
-              )}
             </form>
           </Form>
         </div>
