@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import UpdateBioDialog from "@/components/update-bio-dialog";
 import WithdrawalDialog from "@/components/withdrawal-dialog";
 import CollectionDialog from "@/components/collection-dialog";
+import RequestDeliveryDialog from "@/components/request-delivery-dialog";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -27,6 +28,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [isBioDialogOpen, setIsBioDialogOpen] = useState(false);
   const [isWithdrawalDialogOpen, setIsWithdrawalDialogOpen] = useState(false);
   const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
+  const [isRequestOrderDialogOpen, setIsRequestOrderDialogOpen] = useState(false);
+
 
   useEffect(() => {
     const role = localStorage.getItem("userRole");
@@ -55,7 +58,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col min-h-screen">
+      <div className="flex flex-col min-h-screen bg-background">
         <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b bg-card px-4 md:px-6">
           <div className="flex items-center gap-2">
             <Recycle className="h-6 w-6 text-primary" />
@@ -73,7 +76,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col">
+    <div className="flex min-h-screen w-full flex-col bg-background">
       <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 z-10">
         <div className="flex items-center gap-2 text-lg font-semibold md:text-base">
           <Recycle className="h-6 w-6 text-primary" />
@@ -115,6 +118,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <Hand className="mr-2 h-4 w-4" />
                 <span>Collection</span>
               </DropdownMenuItem>
+               <DropdownMenuItem onClick={() => setIsRequestOrderDialogOpen(true)} className="cursor-pointer">
+                 <Package className="mr-2 h-4 w-4" />
+                 <span>Request for Order</span>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
                 <LogOut className="mr-2 h-4 w-4" />
@@ -138,6 +145,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <CollectionDialog
         isOpen={isCollectionDialogOpen}
         setIsOpen={setIsCollectionDialogOpen}
+      />
+      <RequestDeliveryDialog
+        isOpen={isRequestOrderDialogOpen}
+        setIsOpen={setIsRequestOrderDialogOpen}
       />
     </div>
   );
