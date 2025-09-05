@@ -70,7 +70,7 @@ export default function WithdrawalDialog({
   const form = useForm<WithdrawalFormValues>({
     resolver: zodResolver(withdrawalSchema),
     defaultValues: {
-      amount: undefined,
+      amount: '' as unknown as number,
       method: "",
     },
   });
@@ -89,8 +89,9 @@ export default function WithdrawalDialog({
         method: z.string().min(1, "Please select a withdrawal method."),
       });
 
-      form.reset({}, {
-        keepDefaultValues: true,
+      form.reset({
+        amount: '' as unknown as number,
+        method: '',
       });
 
       // @ts-ignore
