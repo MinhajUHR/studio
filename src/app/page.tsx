@@ -21,14 +21,8 @@ export default function SplashPage() {
           className="text-7xl md:text-9xl font-bold font-headline text-primary opacity-0 animate-scale-in"
           style={{ animationDelay: "0.2s" }}
         >
-          Baccho
-        </h1>
-        <h2
-          className="text-5xl md:text-7xl font-bold font-headline text-primary opacity-0 animate-fade-in"
-          style={{ animationDelay: "1.0s" }}
-        >
           বাঁচো
-        </h2>
+        </h1>
         <p
           className="mt-4 text-lg md:text-xl text-accent opacity-0 animate-fade-in"
           style={{ animationDelay: "1.8s" }}
