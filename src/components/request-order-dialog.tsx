@@ -117,15 +117,15 @@ export default function RequestOrderDialog({
                 )}
               />
               <DialogFooter>
-                <Button type="submit" disabled={isLoading || !form.formState.isValid || userPoints === 0}>
+                <Button type="submit" disabled={isLoading || !form.formState.isValid || userPoints < 10}>
                   {isLoading && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
                   {isLoading ? "Submitting..." : "Submit Request"}
                 </Button>
               </DialogFooter>
-               {userPoints === 0 && (
-                <p className="text-center text-sm text-muted-foreground">You have no points to collect.</p>
+               {userPoints < 10 && (
+                <p className="text-center text-sm text-destructive">You need at least 10 points to request an order.</p>
               )}
             </form>
           </Form>
