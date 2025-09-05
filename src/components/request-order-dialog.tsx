@@ -16,6 +16,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -24,35 +25,51 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Star } from "lucide-react";
+import { Checkbox } from "./ui/checkbox";
 
 // Mock data
 const MOCK_USER_DATA = {
   points: 1572,
 };
 
-const orderSchema = z.object({
+const BOTTLE_SIZES = [
+  { id: "250ml", label: "250ml" },
+  { id: "500ml", label: "500ml" },
+  { id: "1l", label: "1L" },
+  { id: "2l", label: "2L" },
+  { id: "5l", label: "5L" },
+  { id: "8l", label: "8L" },
+];
+
+const deliverySchema = z.object({
   address: z.string().min(5, "Please enter a valid address."),
+  bottleSizes: z
+    .array(z.string())
+    .refine((value) => value.some((item) => item), {
+      message: "You have to select at least one bottle size.",
+    }),
 });
 
-type OrderFormValues = z.infer<typeof orderSchema>;
+type DeliveryFormValues = z.infer<typeof deliverySchema>;
 
-interface RequestOrderDialogProps {
+interface RequestDeliveryDialogProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
 }
 
-export default function RequestOrderDialog({
+export default function RequestDeliveryDialog({
   isOpen,
   setIsOpen,
-}: RequestOrderDialogProps) {
+}: RequestDeliveryDialogProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [userPoints] = useState(MOCK_USER_DATA.points);
 
-  const form = useForm<OrderFormValues>({
-    resolver: zodResolver(orderSchema),
+  const form = useForm<DeliveryFormValues>({
+    resolver: zodResolver(deliverySchema),
     defaultValues: {
       address: "",
+      bottleSizes: [],
     },
   });
 
@@ -63,18 +80,19 @@ export default function RequestOrderDialog({
         const userData = JSON.parse(signedUpUser);
         form.reset({
           address: userData.address || "",
+          bottleSizes: [],
         });
       }
     }
   }, [isOpen, form]);
 
-  const onSubmit = (data: OrderFormValues) => {
+  const onSubmit = (data: DeliveryFormValues) => {
     setIsLoading(true);
-    console.log("Order Request:", data);
+    console.log("Delivery Request:", data);
 
     setTimeout(() => {
       toast({
-        title: "Order Request Submitted",
+        title: "Delivery Request Submitted",
         description: `We've received your request. A delivery agent will be in touch shortly to confirm pickup from: ${data.address}`,
       });
       setIsLoading(false);
@@ -86,18 +104,24 @@ export default function RequestOrderDialog({
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Request an Order Pickup</DialogTitle>
+          <DialogTitle>Request a Delivery Pickup</DialogTitle>
           <DialogDescription>
-            Schedule a pickup for your collected bottles. Our agent will collect them from your address.
+            Schedule a pickup for your collected bottles. Our agent will collect
+            them from your address.
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-4">
-            <div className="p-4 rounded-lg bg-secondary text-center">
-                <div className="text-sm text-secondary-foreground font-medium">Your available points for collection</div>
-                <div className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-2">
-                    {userPoints.toLocaleString()} <Star className="h-6 w-6" />
-                </div>
+          <div className="p-4 rounded-lg bg-secondary text-center">
+            <div className="text-sm text-secondary-foreground font-medium">
+              Your available bottles for collection
             </div>
+            <div className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-2">
+              {userPoints.toLocaleString()} <Star className="h-6 w-6" />
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">
+              (Minimum 10 bottles required for delivery)
+            </p>
+          </div>
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
@@ -110,22 +134,85 @@ export default function RequestOrderDialog({
                   <FormItem>
                     <FormLabel>Pickup Address</FormLabel>
                     <FormControl>
-                      <Input placeholder="Confirm your pickup address" {...field} />
+                      <Input
+                        placeholder="Confirm your pickup address"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+              <FormField
+                control={form.control}
+                name="bottleSizes"
+                render={() => (
+                  <FormItem>
+                    <div className="mb-4">
+                      <FormLabel className="text-base">Bottle Sizes</FormLabel>
+                      <FormDescription>
+                        Select the sizes of bottles you are returning.
+                      </FormDescription>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                    {BOTTLE_SIZES.map((item) => (
+                      <FormField
+                        key={item.id}
+                        control={form.control}
+                        name="bottleSizes"
+                        render={({ field }) => {
+                          return (
+                            <FormItem
+                              key={item.id}
+                              className="flex flex-row items-start space-x-3 space-y-0"
+                            >
+                              <FormControl>
+                                <Checkbox
+                                  checked={field.value?.includes(item.id)}
+                                  onCheckedChange={(checked) => {
+                                    return checked
+                                      ? field.onChange([
+                                          ...field.value,
+                                          item.id,
+                                        ])
+                                      : field.onChange(
+                                          field.value?.filter(
+                                            (value) => value !== item.id
+                                          )
+                                        );
+                                  }}
+                                />
+                              </FormControl>
+                              <FormLabel className="font-normal">
+                                {item.label}
+                              </FormLabel>
+                            </FormItem>
+                          );
+                        }}
+                      />
+                    ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               <DialogFooter>
-                <Button type="submit" disabled={isLoading || !form.formState.isValid || userPoints < 10}>
+                <Button
+                  type="submit"
+                  disabled={isLoading || userPoints < 10}
+                  className="w-full"
+                >
                   {isLoading && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  {isLoading ? "Submitting..." : "Submit Request"}
+                  {isLoading ? "Submitting..." : "Request for Delivery"}
                 </Button>
               </DialogFooter>
-               {userPoints < 10 && (
-                <p className="text-center text-sm text-destructive">You need at least 10 points to request an order.</p>
+              {userPoints < 10 && (
+                <p className="text-center text-sm text-destructive">
+                  You need at least 10 bottles to request a delivery.
+                </p>
               )}
             </form>
           </Form>

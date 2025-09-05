@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Package, Building, MapPin } from "lucide-react";
-import RequestOrderDialog from "./request-order-dialog";
+import RequestDeliveryDialog from "./request-delivery-dialog";
 
 // Mock data
 const MOCK_USER_DATA = {
@@ -26,8 +26,8 @@ export default function CollectionDialog({
   isOpen,
   setIsOpen,
 }: CollectionDialogProps) {
-  const [collectionType, setCollectionType] = useState<"order" | "in-person" | null>(null);
-  const [isRequestOrderDialogOpen, setIsRequestOrderDialogOpen] = useState(false);
+  const [collectionType, setCollectionType] = useState<"delivery" | "in-person" | null>(null);
+  const [isRequestDeliveryDialogOpen, setIsRequestDeliveryDialogOpen] = useState(false);
   const userPoints = MOCK_USER_DATA.points;
 
   const handleClose = () => {
@@ -35,9 +35,9 @@ export default function CollectionDialog({
     setCollectionType(null);
   };
   
-  const handleRequestOrderClick = () => {
+  const handleRequestDeliveryClick = () => {
       if(userPoints >= 10){
-        setIsRequestOrderDialogOpen(true);
+        setIsRequestDeliveryDialogOpen(true);
         setIsOpen(false);
       }
   }
@@ -58,13 +58,13 @@ export default function CollectionDialog({
               <Button
                 variant="outline"
                 className="h-28 flex flex-col gap-2"
-                onClick={handleRequestOrderClick}
+                onClick={handleRequestDeliveryClick}
                 disabled={userPoints < 10}
               >
                 <Package className="h-8 w-8 text-primary" />
-                <span>Request for Order</span>
+                <span>Request for Delivery</span>
                  {userPoints < 10 && (
-                    <span className="text-xs text-destructive">(Min. 10 points)</span>
+                    <span className="text-xs text-destructive">(Min. 10 bottles)</span>
                 )}
               </Button>
               <Button
@@ -109,9 +109,9 @@ export default function CollectionDialog({
 
         </DialogContent>
       </Dialog>
-      <RequestOrderDialog 
-        isOpen={isRequestOrderDialogOpen}
-        setIsOpen={setIsRequestOrderDialogOpen}
+      <RequestDeliveryDialog
+        isOpen={isRequestDeliveryDialogOpen}
+        setIsOpen={setIsRequestDeliveryDialogOpen}
       />
     </>
   );
