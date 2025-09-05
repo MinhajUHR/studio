@@ -23,27 +23,17 @@ export default function SplashPage() {
   }, [router]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-black p-4 overflow-hidden">
-      <div className="flex flex-col items-center justify-center text-center text-white space-y-2">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4 overflow-hidden">
+      <div className="flex flex-col items-center justify-center text-center space-y-2">
         <div
           className={`
             transition-all duration-1000 ease-out
             ${show ? 'scale-100 opacity-100' : 'scale-0 opacity-0'}
           `}
         >
-          <h1 className="text-6xl md:text-8xl font-bold font-headline tracking-widest uppercase">
-            Baccho
-          </h1>
-        </div>
-        <div
-          className={`
-            transition-all duration-1000 ease-in-out delay-500
-            ${show ? 'translate-y-0 opacity-100' : '-translate-y-10 opacity-0'}
-          `}
-        >
-          <h2 className="text-4xl md:text-6xl font-headline font-bold text-primary">
+          <h1 className="text-6xl md:text-8xl font-headline font-bold text-primary">
             বাঁচো
-          </h2>
+          </h1>
         </div>
         <div
           className={`
@@ -51,7 +41,7 @@ export default function SplashPage() {
             ${show ? 'opacity-100' : 'opacity-0'}
           `}
         >
-          <p className="text-lg md:text-xl text-gray-300 font-sans tracking-wide">
+          <p className="text-lg md:text-xl text-foreground/80 font-sans tracking-wide">
             Save the Nature
           </p>
         </div>
