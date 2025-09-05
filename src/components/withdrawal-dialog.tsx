@@ -125,10 +125,10 @@ export default function WithdrawalDialog({
         </DialogHeader>
         <div className="py-4 space-y-4">
             <div className="p-4 rounded-lg bg-secondary text-center">
-                <p className="text-sm text-secondary-foreground font-medium">Your Total Earnings</p>
-                <p className="text-3xl font-bold font-headline text-primary">
+                <div className="text-sm text-secondary-foreground font-medium">Your Total Earnings</div>
+                <div className="text-3xl font-bold font-headline text-primary">
                     <AnimatedNumber value={totalEarnings} prefix="$" />
-                </p>
+                </div>
             </div>
           <Form {...form}>
             <form
