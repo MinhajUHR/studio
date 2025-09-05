@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Leaf } from "lucide-react";
 
 export default function SplashPage() {
   const router = useRouter();
@@ -23,7 +24,7 @@ export default function SplashPage() {
   }, [router]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4 overflow-hidden">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-black p-4 overflow-hidden">
       <div className="flex flex-col items-center justify-center text-center space-y-2">
         <div
           className={`
@@ -31,9 +32,12 @@ export default function SplashPage() {
             ${show ? 'scale-100 opacity-100' : 'scale-0 opacity-0'}
           `}
         >
-          <h1 className="text-6xl md:text-8xl font-headline font-bold text-primary">
-            বাঁচো
-          </h1>
+          <div className="flex flex-col items-center">
+            <h1 className="text-6xl md:text-8xl font-headline font-bold text-white">
+              বাঁচো
+            </h1>
+            <Leaf className="h-12 w-12 text-primary mt-2" />
+          </div>
         </div>
         <div
           className={`
@@ -41,7 +45,7 @@ export default function SplashPage() {
             ${show ? 'opacity-100' : 'opacity-0'}
           `}
         >
-          <p className="text-lg md:text-xl text-foreground/80 font-sans tracking-wide">
+          <p className="text-lg md:text-xl text-white/80 font-sans tracking-wide">
             Save the Nature
           </p>
         </div>
