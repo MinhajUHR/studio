@@ -12,10 +12,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Landmark, LogOut, Recycle, User } from "lucide-react";
+import { Landmark, LogOut, Package, Recycle, User } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import UpdateBioDialog from "@/components/update-bio-dialog";
 import WithdrawalDialog from "@/components/withdrawal-dialog";
+import RequestOrderDialog from "@/components/request-order-dialog";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -25,6 +26,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isBioDialogOpen, setIsBioDialogOpen] = useState(false);
   const [isWithdrawalDialogOpen, setIsWithdrawalDialogOpen] = useState(false);
+  const [isRequestOrderDialogOpen, setIsRequestOrderDialogOpen] = useState(false);
 
   useEffect(() => {
     const role = localStorage.getItem("userRole");
@@ -109,6 +111,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <Landmark className="mr-2 h-4 w-4" />
                 <span>Withdraw</span>
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setIsRequestOrderDialogOpen(true)} className="cursor-pointer">
+                <Package className="mr-2 h-4 w-4" />
+                <span>Request for Order</span>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
                 <LogOut className="mr-2 h-4 w-4" />
@@ -128,6 +134,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <WithdrawalDialog
         isOpen={isWithdrawalDialogOpen}
         setIsOpen={setIsWithdrawalDialogOpen}
+      />
+      <RequestOrderDialog
+        isOpen={isRequestOrderDialogOpen}
+        setIsOpen={setIsRequestOrderDialogOpen}
       />
     </div>
   );
