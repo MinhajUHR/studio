@@ -54,6 +54,10 @@ export default function LoginPage() {
     setTimeout(() => {
       const user = authenticate(username, password);
       if (user) {
+        if (user.role === 'admin') {
+          router.push('/admin/login');
+          return;
+        }
         // In a real app, you'd set a session cookie or token.
         // For this demo, we'll use localStorage.
         localStorage.setItem("userRole", user.role);
@@ -122,7 +126,7 @@ export default function LoginPage() {
             </Link>
           </p>
           <p className="text-xs text-muted-foreground mt-4">
-            Try: user/userpass, admin/adminpass, delivery/deliverypass
+            Try: user/userpass, delivery/deliverypass
           </p>
         </CardFooter>
       </Card>

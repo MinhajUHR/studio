@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import AdminPanel from "@/components/admin-panel";
 import UserDashboard from "@/components/user-dashboard";
 import DeliveryForm from "@/components/delivery-form";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,7 +14,11 @@ export default function Dashboard() {
   useEffect(() => {
     const role = localStorage.getItem("userRole");
     if (role) {
-      setUserRole(role);
+      if (role === 'admin') {
+        router.push('/admin/dashboard');
+      } else {
+        setUserRole(role);
+      }
     } else {
       router.push("/login");
     }
@@ -36,8 +39,6 @@ export default function Dashboard() {
   }
 
   switch (userRole) {
-    case "admin":
-      return <AdminPanel />;
     case "user":
       return <UserDashboard />;
     case "delivery":
