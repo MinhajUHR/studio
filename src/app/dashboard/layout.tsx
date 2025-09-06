@@ -28,7 +28,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [isBioDialogOpen, setIsBioDialogOpen] = useState(false);
   const [isWithdrawalDialogOpen, setIsWithdrawalDialogOpen] = useState(false);
   const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
-  const [isRequestOrderDialogOpen, setIsRequestOrderDialogOpen] = useState(false);
 
 
   useEffect(() => {
@@ -118,10 +117,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <Hand className="mr-2 h-4 w-4" />
                 <span>Collection</span>
               </DropdownMenuItem>
-               <DropdownMenuItem onClick={() => setIsRequestOrderDialogOpen(true)} className="cursor-pointer">
-                 <Package className="mr-2 h-4 w-4" />
-                 <span>Request for Order</span>
-              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
                 <LogOut className="mr-2 h-4 w-4" />
@@ -145,10 +140,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <CollectionDialog
         isOpen={isCollectionDialogOpen}
         setIsOpen={setIsCollectionDialogOpen}
-      />
-      <RequestDeliveryDialog
-        isOpen={isRequestOrderDialogOpen}
-        setIsOpen={setIsRequestOrderDialogOpen}
       />
     </div>
   );
