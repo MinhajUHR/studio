@@ -20,7 +20,7 @@ import { Loader2, Recycle, ShieldCheck } from "lucide-react";
 
 // Mock auth function
 const authenticateAdmin = (username, password) => {
-  if (username === "admin" && password === "adminpass")
+  if (username === "MinhajUHR" && password === "Muhr2003@")
     return { role: "admin" };
   return null;
 };
@@ -76,7 +76,7 @@ export default function AdminLoginPage() {
                 <Label htmlFor="username">Username</Label>
                 <Input
                   id="username"
-                  placeholder="e.g., admin"
+                  placeholder="e.g., MinhajUHR"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
@@ -87,7 +87,7 @@ export default function AdminLoginPage() {
                 <Input
                   id="password"
                   type="password"
-                  placeholder="e.g., adminpass"
+                  placeholder="e.g., Muhr2003@"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
