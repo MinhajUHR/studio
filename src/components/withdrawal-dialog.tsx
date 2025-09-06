@@ -94,6 +94,8 @@ export default function WithdrawalDialog({
 
   useEffect(() => {
     async function loadData() {
+      if (!isOpen) return;
+
       const [user, appData] = await Promise.all([getUserData(), getAppData()]);
       const earnings = user.points * appData.todaysValue;
       setTotalEarnings(earnings);
@@ -136,8 +138,8 @@ export default function WithdrawalDialog({
       form.resolver = zodResolver(dynamicSchema);
     }
     
+    loadData();
     if (isOpen) {
-      loadData();
       form.reset({
         amount: '' as unknown as number,
         method: '',

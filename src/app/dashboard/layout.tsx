@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -34,8 +34,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
   const [isWithdrawalStatusDialogOpen, setIsWithdrawalStatusDialogOpen] = useState(false);
   const [totalEarnings, setTotalEarnings] = useState(0);
+  const [key, setKey] = useState(0); // To force re-render on data change
 
-  useEffect(() => {
+  const loadData = useCallback(async () => {
     const role = localStorage.getItem("userRole");
     const signedUpUser = localStorage.getItem("signedUpUser");
     
@@ -43,33 +44,37 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       router.push("/login");
       return;
     } 
-    
-    async function loadData() {
-        setUserRole(role);
-        const [user, appData] = await Promise.all([getUserData(), getAppData()]);
-        const earnings = user.points * appData.todaysValue;
-        setTotalEarnings(earnings);
 
-        if (signedUpUser) {
-            const localUserData = JSON.parse(signedUpUser);
-            setUserImage(localUserData.picture || null);
-            setUsername(localUserData.uniqueDisplayName || localUserData.signedUpUsername || role);
-        } else {
-            setUsername(user.name || role);
-            setUserImage(user.picture || null);
-        }
-        setIsLoading(false);
+    setUserRole(role);
+    const [user, appData] = await Promise.all([getUserData(), getAppData()]);
+    const earnings = user.points * appData.todaysValue;
+    setTotalEarnings(earnings);
+
+    if (signedUpUser) {
+        const localUserData = JSON.parse(signedUpUser);
+        setUserImage(localUserData.picture || null);
+        setUsername(localUserData.uniqueDisplayName || localUserData.signedUpUsername || role);
+    } else {
+        setUsername(user.name || role);
+        setUserImage(user.picture || null);
     }
-
-    loadData();
-
+    setIsLoading(false);
   }, [router]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData, key]);
 
   const handleLogout = () => {
     localStorage.removeItem("userRole");
     localStorage.removeItem("signedUpUser");
     router.push("/login");
   };
+
+  const handleOpenDialog = (setter: (isOpen: boolean) => void) => {
+    setKey(prev => prev + 1); // Re-fetch data
+    setter(true);
+  }
 
   const isWithdrawalDisabled = totalEarnings < MIN_WITHDRAWAL_AMOUNT;
 
@@ -115,7 +120,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <DropdownMenuItem className="capitalize cursor-pointer">
                   {username} Profile
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setIsBioDialogOpen(true)} className="cursor-pointer">
+                <DropdownMenuItem onClick={() => handleOpenDialog(setIsBioDialogOpen)} className="cursor-pointer">
                   <User className="mr-2 h-4 w-4" />
                   <span>Update Bio</span>
                 </DropdownMenuItem>
@@ -124,7 +129,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     <TooltipTrigger asChild>
                         <div className="relative"> 
                             <DropdownMenuItem 
-                                onClick={() => !isWithdrawalDisabled && setIsWithdrawalDialogOpen(true)} 
+                                onClick={() => !isWithdrawalDisabled && handleOpenDialog(setIsWithdrawalDialogOpen)} 
                                 className="cursor-pointer"
                                 disabled={isWithdrawalDisabled}
                             >
@@ -140,12 +145,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     )}
                 </Tooltip>
 
-                <DropdownMenuItem onClick={() => setIsWithdrawalStatusDialogOpen(true)} className="cursor-pointer">
+                <DropdownMenuItem onClick={() => handleOpenDialog(setIsWithdrawalStatusDialogOpen)} className="cursor-pointer">
                   <History className="mr-2 h-4 w-4" />
                   <span>Withdrawal Status</span>
                 </DropdownMenuItem>
                 
-                <DropdownMenuItem onClick={() => setIsCollectionDialogOpen(true)} className="cursor-pointer">
+                <DropdownMenuItem onClick={() => handleOpenDialog(setIsCollectionDialogOpen)} className="cursor-pointer">
                   <Hand className="mr-2 h-4 w-4" />
                   <span>Collection</span>
                 </DropdownMenuItem>
@@ -159,7 +164,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-          {children}
+          {React.cloneElement(children as React.ReactElement, { layoutKey: key })}
         </main>
         <UpdateBioDialog
           isOpen={isBioDialogOpen}

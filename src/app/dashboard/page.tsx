@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -5,7 +6,7 @@ import { useRouter } from "next/navigation";
 import UserDashboard from "@/components/user-dashboard";
 import DeliveryForm from "@/components/delivery-form";
 
-export default function Dashboard() {
+export default function Dashboard({ layoutKey }: { layoutKey?: number }) {
   const router = useRouter();
   const [userRole, setUserRole] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -22,7 +23,7 @@ export default function Dashboard() {
       router.push("/login");
     }
     setIsLoading(false);
-  }, [router]);
+  }, [router, layoutKey]);
 
   if (isLoading || !userRole) {
     return (
@@ -36,9 +37,9 @@ export default function Dashboard() {
 
   switch (userRole) {
     case "user":
-      return <UserDashboard />;
+      return <UserDashboard key={layoutKey} />;
     case "delivery":
-      return <DeliveryForm />;
+      return <DeliveryForm key={layoutKey} />;
     default:
       // Fallback for unknown roles
       router.push("/login");
