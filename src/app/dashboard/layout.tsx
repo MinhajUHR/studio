@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Hand, Landmark, LogOut, User } from "lucide-react";
+import { Hand, Landmark, LogOut, User, Recycle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import UpdateBioDialog from "@/components/update-bio-dialog";
 import WithdrawalDialog from "@/components/withdrawal-dialog";
