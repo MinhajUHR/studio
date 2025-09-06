@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Recycle } from "lucide-react";
-import { addUser } from "@/lib/data";
+import { addUser, getAllUsers } from "@/lib/data";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -30,6 +30,19 @@ export default function SignupPage() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+
+    const users = await getAllUsers();
+    const mobileExists = users.some(u => u.mobile === mobile);
+
+    if (mobileExists) {
+        toast({
+            title: "Signup Failed",
+            description: "This mobile number is already registered.",
+            variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+    }
 
     const uniqueDisplayName = `${username}${Math.floor(100 + Math.random() * 900)}`;
 
