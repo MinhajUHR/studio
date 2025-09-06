@@ -175,10 +175,12 @@ export default function WithdrawalDialog({
     if(!currentUser) return;
     setIsLoading(true);
     
+    const withdrawalAmount = Number(data.amount);
+
     await addWithdrawalRequest({
       userId: currentUser.id,
       userName: currentUser.name,
-      amount: data.amount,
+      amount: withdrawalAmount,
       method: data.method,
       accountInfo: {
         bkashNumber: data.bkashNumber,
@@ -191,7 +193,7 @@ export default function WithdrawalDialog({
 
     toast({
       title: "Request Submitted",
-      description: `Your request to withdraw ৳${data.amount.toFixed(2)} is being processed.`,
+      description: `Your request to withdraw ৳${withdrawalAmount.toFixed(2)} is being processed.`,
     });
     setIsLoading(false);
     setIsOpen(false);
