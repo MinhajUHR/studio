@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, ChangeEvent } from "react";
@@ -65,7 +66,7 @@ export default function UpdateBioDialog({
       if (signedUpUser) {
         const userData = JSON.parse(signedUpUser);
         form.reset({
-          username: userData.signedUpUsername || "",
+          username: userData.uniqueDisplayName || userData.signedUpUsername || "",
           mobile: userData.mobile || "",
           address: userData.address || "",
           picture: userData.picture || "",
@@ -99,7 +100,7 @@ export default function UpdateBioDialog({
 
       const updatedData = {
         ...existingData,
-        signedUpUsername: data.username,
+        uniqueDisplayName: data.username,
         mobile: data.mobile,
         address: data.address,
         picture: data.picture,

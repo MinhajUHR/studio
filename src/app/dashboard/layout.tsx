@@ -53,7 +53,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         if (signedUpUser) {
             const localUserData = JSON.parse(signedUpUser);
             setUserImage(localUserData.picture || null);
-            setUsername(localUserData.signedUpUsername || role);
+            setUsername(localUserData.uniqueDisplayName || localUserData.signedUpUsername || role);
         } else {
             setUsername(user.name || role);
             setUserImage(user.picture || null);
