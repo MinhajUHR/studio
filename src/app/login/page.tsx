@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -118,13 +119,18 @@ export default function LoginPage() {
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex flex-col text-center text-sm">
+        <CardFooter className="flex flex-col text-center text-sm gap-2">
           <p>
             Don't have an account?{" "}
             <Link href="/signup" className="underline text-primary">
               Sign up
             </Link>
           </p>
+           <p>
+             <Link href="/welcome" className="underline text-xs">
+                Back to portal selection
+             </Link>
+           </p>
           <p className="text-xs text-muted-foreground mt-4">
             Try: user/userpass, delivery/deliverypass
           </p>

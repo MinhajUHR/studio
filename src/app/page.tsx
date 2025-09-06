@@ -13,7 +13,7 @@ export default function SplashPage() {
     const timers = [
       setTimeout(() => setStage(1), 500), // "বাঁচো" appears
       setTimeout(() => setStage(2), 1200), // Icon and subtitle appear
-      setTimeout(() => router.push("/login"), 3000), // Navigate
+      setTimeout(() => router.push("/welcome"), 3000), // Navigate
     ];
 
     return () => {

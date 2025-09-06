@@ -101,8 +101,8 @@ export default function AdminLoginPage() {
           </form>
         </CardContent>
         <CardFooter className="flex justify-center text-sm">
-           <Link href="/login" className="underline text-primary">
-              Not an admin? Go to user login
+           <Link href="/welcome" className="underline text-primary">
+              Back to portal selection
            </Link>
         </CardFooter>
       </Card>
