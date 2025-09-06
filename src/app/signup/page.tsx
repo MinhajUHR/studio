@@ -30,12 +30,15 @@ export default function SignupPage() {
     e.preventDefault();
     setIsLoading(true);
 
+    // Append a random number to make the username unique
+    const uniqueUsername = `${username}${Math.floor(100 + Math.random() * 900)}`;
+
     // In a real app, this would be an API call to register the user.
     // Here, we'll save the new user to localStorage for the demo.
     localStorage.setItem(
       "signedUpUser",
       JSON.stringify({
-        signedUpUsername: username,
+        signedUpUsername: uniqueUsername,
         signedUpPassword: password,
         mobile: mobile,
         address: ""
@@ -44,7 +47,7 @@ export default function SignupPage() {
 
     toast({
       title: "Signup Successful",
-      description: "You can now log in with your new account.",
+      description: `Your new username is ${uniqueUsername}. You can now log in.`,
     });
     router.push("/login");
   };
