@@ -14,7 +14,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Hand, Landmark, LogOut, User, Recycle, History } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 import UpdateBioDialog from "@/components/update-bio-dialog";
 import WithdrawalDialog from "@/components/withdrawal-dialog";
 import CollectionDialog from "@/components/collection-dialog";
@@ -77,18 +76,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   if (isLoading) {
     return (
       <div className="flex flex-col min-h-screen bg-background">
-        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b bg-card px-4 md:px-6">
-          <div className="flex items-center gap-2">
-            <Recycle className="h-6 w-6 text-primary" />
-            <span className="text-xl font-bold text-primary font-headline">
-              বাঁচো
-            </span>
-          </div>
-          <Skeleton className="h-8 w-8 rounded-full" />
-        </header>
-        <main className="flex-1 p-4 md:p-8">
-          <Skeleton className="w-full h-64 rounded-lg" />
-        </main>
+         <div className="sec-loading">
+            <div className="one"></div>
+         </div>
       </div>
     );
   }

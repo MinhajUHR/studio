@@ -29,20 +29,18 @@ export default function AdminDashboardPage() {
         router.push("/admin/login");
     };
 
-    if (isLoading || !isAdmin) {
+    if (isLoading) {
         return (
             <div className="flex flex-col min-h-screen bg-background p-4 md:p-8">
-                <Skeleton className="h-16 w-full mb-4" />
-                <div className="space-y-4">
-                    <Skeleton className="h-8 w-1/4" />
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                        <Skeleton className="h-28 w-full" />
-                        <Skeleton className="h-28 w-full" />
-                        <Skeleton className="h-28 w-full" />
-                    </div>
+                <div className="sec-loading">
+                    <div className="one"></div>
                 </div>
             </div>
         );
+    }
+    
+    if (!isAdmin) {
+        return null;
     }
     
     return (

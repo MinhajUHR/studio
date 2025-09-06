@@ -28,7 +28,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { getAppData, updateTodaysValue, type AppData } from "@/lib/data";
-import { Skeleton } from "./ui/skeleton";
 
 const valueSchema = z.object({
   newValue: z.coerce.number().min(0, "Value must be positive."),
@@ -104,12 +103,10 @@ export default function AdminPanel() {
   
   if (!appData) {
       return (
-          <div className="grid gap-6 lg:grid-cols-2">
-              <div className="space-y-6">
-                 <Skeleton className="h-40 w-full" />
-                 <Skeleton className="h-56 w-full" />
-              </div>
-              <Skeleton className="h-96 w-full" />
+         <div className="flex flex-col min-h-screen bg-background">
+             <div className="sec-loading">
+                <div className="one"></div>
+             </div>
           </div>
       )
   }

@@ -7,7 +7,6 @@ import { CircleDollarSign, Star, Wallet } from "lucide-react";
 import { AnimatedNumber } from "./animated-number";
 import type { User, AppData } from "@/lib/data";
 import { getUserData, getAppData } from "@/lib/data";
-import { Skeleton } from "./ui/skeleton";
 
 
 const MetricCard = ({ title, value, icon: Icon, ...props }) => {
@@ -42,14 +41,11 @@ export default function UserDashboard() {
 
   if (!userData || !appData) {
      return (
-       <div className="space-y-4">
-         <Skeleton className="h-8 w-1/4" />
-         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <Skeleton className="h-28 w-full" />
-            <Skeleton className="h-28 w-full" />
-            <Skeleton className="h-28 w-full" />
+       <div className="flex flex-col min-h-screen bg-background">
+         <div className="sec-loading">
+            <div className="one"></div>
          </div>
-       </div>
+      </div>
     );
   }
 

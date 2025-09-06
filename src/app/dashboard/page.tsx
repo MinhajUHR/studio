@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import UserDashboard from "@/components/user-dashboard";
 import DeliveryForm from "@/components/delivery-form";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -27,12 +26,9 @@ export default function Dashboard() {
 
   if (isLoading || !userRole) {
     return (
-      <div className="space-y-4">
-         <Skeleton className="h-8 w-1/4" />
-         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <Skeleton className="h-28 w-full" />
-            <Skeleton className="h-28 w-full" />
-            <Skeleton className="h-28 w-full" />
+       <div className="flex flex-col min-h-screen bg-background">
+         <div className="sec-loading">
+            <div className="one"></div>
          </div>
       </div>
     );
