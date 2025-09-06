@@ -59,20 +59,44 @@ const baseSchema = z.object({
   method: z.string().min(1, "Please select a withdrawal method."),
   bkashNumber: z.string().optional(),
   bkashNumberSource: z.enum(["bio", "other"]).optional(),
+  nagadNumber: z.string().optional(),
+  nagadNumberSource: z.enum(["bio", "other"]).optional(),
 });
 
-const withdrawalSchema = baseSchema.refine(
-  (data) => {
+const withdrawalSchema = baseSchema.superRefine((data, ctx) => {
     if (data.method === "bkash") {
-      return !!data.bkashNumber && data.bkashNumber.length > 0;
+      if (!data.bkashNumberSource) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Please select a bKash number source.",
+          path: ["bkashNumberSource"],
+        });
+      }
+      if (!data.bkashNumber || data.bkashNumber.length < 11) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Please enter a valid bKash number.",
+          path: ["bkashNumber"],
+        });
+      }
     }
-    return true;
-  },
-  {
-    message: "bKash number is required.",
-    path: ["bkashNumber"],
-  }
-);
+    if (data.method === "nagad") {
+       if (!data.nagadNumberSource) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Please select a Nagad number source.",
+          path: ["nagadNumberSource"],
+        });
+      }
+      if (!data.nagadNumber || data.nagadNumber.length < 11) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Please enter a valid Nagad number.",
+          path: ["nagadNumber"],
+        });
+      }
+    }
+});
 
 
 type WithdrawalFormValues = z.infer<typeof withdrawalSchema>;
@@ -97,6 +121,8 @@ export default function WithdrawalDialog({
       method: "",
       bkashNumber: "",
       bkashNumberSource: undefined,
+      nagadNumber: "",
+      nagadNumberSource: undefined
     },
   });
 
@@ -107,35 +133,39 @@ export default function WithdrawalDialog({
       const earnings = MOCK_USER_DATA.points * MOCK_APP_DATA.todaysValue;
       setTotalEarnings(earnings);
       
-      const dynamicSchema = baseSchema.refine(
-        (data) => {
-           if (data.method === "bkash") {
-               return !!data.bkashNumber && data.bkashNumber.length >= 11;
+      const dynamicSchema = baseSchema.superRefine((data, ctx) => {
+        if (data.method === "bkash") {
+           if (!data.bkashNumberSource) {
+             ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please select a bKash number source.", path: ["bkashNumberSource"] });
            }
-           return true;
-        },
-        {
-           message: "Please enter a valid bKash number.",
-           path: ["bkashNumber"],
+           if (!data.bkashNumber || data.bkashNumber.length < 11) {
+             ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please enter a valid bKash number.", path: ["bkashNumber"] });
+           }
         }
-      ).refine(
-        (data) => {
-          if (data.amount > earnings) {
-            return false;
-          }
-          return true;
-        },
-        {
-          message: "Cannot withdraw more than your earnings.",
-          path: ["amount"],
+        if (data.method === "nagad") {
+           if (!data.nagadNumberSource) {
+             ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please select a Nagad number source.", path: ["nagadNumberSource"] });
+           }
+           if (!data.nagadNumber || data.nagadNumber.length < 11) {
+             ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please enter a valid Nagad number.", path: ["nagadNumber"] });
+           }
         }
-      );
+        if (data.amount > earnings) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "Cannot withdraw more than your earnings.",
+                path: ["amount"],
+            });
+        }
+      });
 
       form.reset({
         amount: '' as unknown as number,
         method: '',
         bkashNumber: '',
         bkashNumberSource: undefined,
+        nagadNumber: "",
+        nagadNumberSource: undefined
       });
 
       // @ts-ignore
@@ -144,16 +174,19 @@ export default function WithdrawalDialog({
     }
   }, [isOpen, form]);
   
-  const handleBkashSourceChange = (value: "bio" | "other") => {
-    form.setValue("bkashNumberSource", value);
+  const handleNumberSourceChange = (value: "bio" | "other", type: "bkash" | "nagad") => {
+    const fieldSource = type === 'bkash' ? 'bkashNumberSource' : 'nagadNumberSource';
+    const fieldNumber = type === 'bkash' ? 'bkashNumber' : 'nagadNumber';
+    
+    form.setValue(fieldSource, value);
     if(value === 'bio') {
         const signedUpUser = localStorage.getItem("signedUpUser");
         if (signedUpUser) {
             const userData = JSON.parse(signedUpUser);
-            form.setValue("bkashNumber", userData.mobile || "");
+            form.setValue(fieldNumber, userData.mobile || "");
         }
     } else {
-        form.setValue("bkashNumber", "");
+        form.setValue(fieldNumber, "");
     }
   }
 
@@ -224,7 +257,14 @@ export default function WithdrawalDialog({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Withdrawal Method</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={(value) => {
+                          field.onChange(value);
+                          form.setValue('bkashNumberSource', undefined);
+                          form.setValue('bkashNumber', '');
+                          form.setValue('nagadNumberSource', undefined);
+                          form.setValue('nagadNumber', '');
+                          form.clearErrors(['bkashNumber', 'bkashNumberSource', 'nagadNumber', 'nagadNumberSource']);
+                      }} defaultValue={field.value}>
                           <FormControl>
                               <SelectTrigger>
                                   <SelectValue placeholder="Select a method" />
@@ -251,7 +291,7 @@ export default function WithdrawalDialog({
                           <FormLabel>bKash Number Source</FormLabel>
                            <FormControl>
                             <RadioGroup
-                              onValueChange={handleBkashSourceChange}
+                              onValueChange={(value: "bio" | "other") => handleNumberSourceChange(value, "bkash")}
                               defaultValue={field.value}
                               className="flex flex-col space-y-1"
                             >
@@ -299,6 +339,66 @@ export default function WithdrawalDialog({
                     )}
                   </div>
                 )}
+                 
+                 {selectedMethod === 'nagad' && (
+                  <div className="p-4 border rounded-md space-y-4 animate-in fade-in-50">
+                     <FormField
+                      control={form.control}
+                      name="nagadNumberSource"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormLabel>Nagad Number Source</FormLabel>
+                           <FormControl>
+                            <RadioGroup
+                              onValueChange={(value: "bio" | "other") => handleNumberSourceChange(value, "nagad")}
+                              defaultValue={field.value}
+                              className="flex flex-col space-y-1"
+                            >
+                              <FormItem className="flex items-center space-x-3 space-y-0">
+                                <FormControl>
+                                  <RadioGroupItem value="bio" />
+                                </FormControl>
+                                <FormLabel className="font-normal">
+                                  Use number from my bio
+                                </FormLabel>
+                              </FormItem>
+                              <FormItem className="flex items-center space-x-3 space-y-0">
+                                <FormControl>
+                                  <RadioGroupItem value="other" />
+                                </FormControl>
+                                <FormLabel className="font-normal">
+                                   Use another number
+                                </FormLabel>
+                              </FormItem>
+                            </RadioGroup>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {form.watch("nagadNumberSource") && (
+                      <FormField
+                        control={form.control}
+                        name="nagadNumber"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Nagad Mobile Number</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="Enter Nagad number" 
+                                {...field} 
+                                readOnly={form.watch("nagadNumberSource") === 'bio'}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                  </div>
+                )}
+
 
                 <DialogFooter>
                   <Button type="submit" disabled={isLoading}>
@@ -316,3 +416,4 @@ export default function WithdrawalDialog({
     </Dialog>
   );
 }
+
