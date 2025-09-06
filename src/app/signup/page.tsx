@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Recycle } from "lucide-react";
-import { addUser, getAllUsers } from "@/lib/data";
+import { addUser } from "@/lib/data";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -31,52 +31,35 @@ export default function SignupPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    const users = await getAllUsers();
-    const mobileExists = users.some(u => u.mobile === mobile);
+    const uniqueDisplayName = `${username}${Math.floor(100 + Math.random() * 900)}`;
 
-    if (mobileExists) {
+    try {
+      const newUser = await addUser({
+        id: `user-${Date.now()}`,
+        name: uniqueDisplayName, // The name shown in the dashboard
+        loginUsername: username, // The name they use to log in
+        password: password,
+        mobile: mobile,
+        address: "",
+        points: 0,
+        picture: ""
+      });
+
+      if (newUser) {
         toast({
+          title: "Signup Successful",
+          description: `Your account for '${username}' has been created. You can now log in.`,
+        });
+        router.push("/login");
+      }
+    } catch (error: any) {
+       toast({
             title: "Signup Failed",
-            description: "This mobile number is already registered.",
+            description: error.message || "An unknown error occurred.",
             variant: "destructive",
         });
         setIsLoading(false);
-        return;
     }
-
-    const uniqueDisplayName = `${username}${Math.floor(100 + Math.random() * 900)}`;
-
-    const newUser = {
-      id: `user-${Date.now()}`,
-      name: uniqueDisplayName, // The name shown in the dashboard
-      loginUsername: username, // The name they use to log in
-      password: password,
-      mobile: mobile,
-      address: "",
-      points: 0,
-      picture: ""
-    };
-    
-    // In a real app, this would be an API call to register the user.
-    await addUser(newUser);
-
-    // We still use localStorage to manage the session for the demo
-    localStorage.setItem(
-      "signedUpUser",
-      JSON.stringify({
-        signedUpUsername: username, // The name they use to log in
-        signedUpPassword: password,
-        uniqueDisplayName: uniqueDisplayName,
-        mobile: mobile,
-        address: ""
-      })
-    );
-
-    toast({
-      title: "Signup Successful",
-      description: `Your account for '${username}' has been created. You can now log in.`,
-    });
-    router.push("/login");
   };
 
   return (

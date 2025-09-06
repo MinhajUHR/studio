@@ -27,9 +27,10 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Upload } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { getUserData, updateUser, type User } from "@/lib/data";
 
 const bioSchema = z.object({
-  username: z.string().min(2, "Username must be at least 2 characters."),
+  name: z.string().min(2, "Username must be at least 2 characters."),
   mobile: z.string().min(10, "Please enter a valid mobile number."),
   address: z.string().optional(),
   picture: z.string().optional(),
@@ -40,20 +41,23 @@ type BioFormValues = z.infer<typeof bioSchema>;
 interface UpdateBioDialogProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
+  onBioUpdate: () => void;
 }
 
 export default function UpdateBioDialog({
   isOpen,
   setIsOpen,
+  onBioUpdate,
 }: UpdateBioDialogProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   const form = useForm<BioFormValues>({
     resolver: zodResolver(bioSchema),
     defaultValues: {
-      username: "",
+      name: "",
       mobile: "",
       address: "",
       picture: "",
@@ -61,19 +65,22 @@ export default function UpdateBioDialog({
   });
 
   useEffect(() => {
-    if (isOpen) {
-      const signedUpUser = localStorage.getItem("signedUpUser");
-      if (signedUpUser) {
-        const userData = JSON.parse(signedUpUser);
-        form.reset({
-          username: userData.uniqueDisplayName || userData.signedUpUsername || "",
-          mobile: userData.mobile || "",
-          address: userData.address || "",
-          picture: userData.picture || "",
-        });
-        setImagePreview(userData.picture || null);
+    async function loadUser() {
+      if (isOpen) {
+        const user = await getUserData();
+        if (user) {
+          setCurrentUser(user);
+          form.reset({
+            name: user.name || "",
+            mobile: user.mobile || "",
+            address: user.address || "",
+            picture: user.picture || "",
+          });
+          setImagePreview(user.picture || null);
+        }
       }
     }
+    loadUser();
   }, [isOpen, form]);
 
   const handlePictureUpload = (
@@ -92,31 +99,19 @@ export default function UpdateBioDialog({
     }
   };
 
-  const onSubmit = (data: BioFormValues) => {
+  const onSubmit = async (data: BioFormValues) => {
+    if (!currentUser) return;
     setIsLoading(true);
-    setTimeout(() => {
-      const signedUpUser = localStorage.getItem("signedUpUser");
-      const existingData = signedUpUser ? JSON.parse(signedUpUser) : {};
+    
+    await updateUser(currentUser.id, data);
 
-      const updatedData = {
-        ...existingData,
-        uniqueDisplayName: data.username,
-        mobile: data.mobile,
-        address: data.address,
-        picture: data.picture,
-      };
-
-      localStorage.setItem("signedUpUser", JSON.stringify(updatedData));
-
-      toast({
-        title: "Success",
-        description: "Your bio has been updated.",
-      });
-      setIsLoading(false);
-      setIsOpen(false);
-      // Force a reload to update the avatar in the layout
-      window.location.reload();
-    }, 1000);
+    toast({
+      title: "Success",
+      description: "Your bio has been updated.",
+    });
+    setIsLoading(false);
+    onBioUpdate(); // Trigger refresh in parent component
+    setIsOpen(false);
   };
 
   return (
@@ -135,9 +130,9 @@ export default function UpdateBioDialog({
           >
             <div className="flex flex-col items-center space-y-4">
               <Avatar className="h-24 w-24">
-                <AvatarImage src={imagePreview || `https://i.pravatar.cc/150?u=${form.watch("username")}`} />
+                <AvatarImage src={imagePreview || `https://i.pravatar.cc/150?u=${form.watch("name")}`} />
                 <AvatarFallback>
-                  {form.watch("username")?.[0]?.toUpperCase()}
+                  {form.watch("name")?.[0]?.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <FormField
@@ -167,7 +162,7 @@ export default function UpdateBioDialog({
             </div>
             <FormField
               control={form.control}
-              name="username"
+              name="name"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Username</FormLabel>

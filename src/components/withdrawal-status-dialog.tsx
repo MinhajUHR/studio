@@ -34,8 +34,8 @@ export default function WithdrawalStatusDialog({
 
     useEffect(() => {
         async function loadHistory() {
-            // This needs to be dynamic later, for now we hardcode the user
-            const data = await getWithdrawalHistory('user123');
+            // This will now correctly fetch history for the logged-in user
+            const data = await getWithdrawalHistory();
             setHistory(data);
         }
         if (isOpen) {

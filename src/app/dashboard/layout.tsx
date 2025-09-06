@@ -19,45 +19,43 @@ import WithdrawalDialog from "@/components/withdrawal-dialog";
 import CollectionDialog from "@/components/collection-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import WithdrawalStatusDialog from "@/components/withdrawal-status-dialog";
-import { getAppData, getUserData } from "@/lib/data";
+import { getAppData, getUserData, type User as UserType } from "@/lib/data";
 
 const MIN_WITHDRAWAL_AMOUNT = 20;
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [userRole, setUserRole] = useState<string | null>(null);
-  const [userImage, setUserImage] = useState<string | null>(null);
-  const [username, setUsername] = useState<string>('');
+  const [currentUser, setCurrentUser] = useState<UserType | null>(null);
+  const [totalEarnings, setTotalEarnings] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  
   const [isBioDialogOpen, setIsBioDialogOpen] = useState(false);
   const [isWithdrawalDialogOpen, setIsWithdrawalDialogOpen] = useState(false);
   const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
   const [isWithdrawalStatusDialogOpen, setIsWithdrawalStatusDialogOpen] = useState(false);
-  const [totalEarnings, setTotalEarnings] = useState(0);
   const [key, setKey] = useState(0); // To force re-render on data change
 
   const loadData = useCallback(async () => {
-    const role = localStorage.getItem("userRole");
-    const signedUpUser = localStorage.getItem("signedUpUser");
-    
-    if (!role) {
+    const userRole = localStorage.getItem("userRole");
+    if (!userRole) {
       router.push("/login");
       return;
-    } 
+    }
 
-    setUserRole(role);
+    setIsLoading(true);
     const [user, appData] = await Promise.all([getUserData(), getAppData()]);
+
+    if (!user) {
+        // This can happen if localStorage is cleared or corrupted
+        localStorage.removeItem("userRole");
+        localStorage.removeItem("loggedInUserId");
+        router.push("/login");
+        return;
+    }
+
+    setCurrentUser(user);
     const earnings = user.points * appData.todaysValue;
     setTotalEarnings(earnings);
-
-    if (signedUpUser) {
-        const localUserData = JSON.parse(signedUpUser);
-        setUserImage(localUserData.picture || null);
-        setUsername(localUserData.uniqueDisplayName || localUserData.signedUpUsername || role);
-    } else {
-        setUsername(user.name || role);
-        setUserImage(user.picture || null);
-    }
     setIsLoading(false);
   }, [router]);
 
@@ -67,18 +65,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   const handleLogout = () => {
     localStorage.removeItem("userRole");
-    localStorage.removeItem("signedUpUser");
+    localStorage.removeItem("loggedInUserId");
     router.push("/login");
   };
 
   const handleOpenDialog = (setter: (isOpen: boolean) => void) => {
-    setKey(prev => prev + 1); // Re-fetch data
+    setKey(prev => prev + 1); // Re-fetch data for all dialogs
     setter(true);
   }
 
   const isWithdrawalDisabled = totalEarnings < MIN_WITHDRAWAL_AMOUNT;
 
-  if (isLoading) {
+  if (isLoading || !currentUser) {
     return (
       <div className="flex flex-col min-h-screen bg-background">
          <div className="sec-loading">
@@ -87,6 +85,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
+  
+  const username = currentUser.name || "User";
 
   return (
     <TooltipProvider>
@@ -104,7 +104,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <Button variant="secondary" size="icon" className="rounded-full">
                   <Avatar>
                     <AvatarImage
-                      src={userImage || `https://i.pravatar.cc/150?u=${username}`}
+                      src={currentUser.picture || `https://i.pravatar.cc/150?u=${username}`}
                       alt="@user"
                     />
                     <AvatarFallback>
@@ -164,11 +164,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-          {React.cloneElement(children as React.ReactElement, { layoutKey: key })}
+           {React.cloneElement(children as React.ReactElement, { layoutKey: key })}
         </main>
         <UpdateBioDialog
           isOpen={isBioDialogOpen}
           setIsOpen={setIsBioDialogOpen}
+          onBioUpdate={() => setKey(prev => prev + 1)} // This will trigger a re-render
         />
         <WithdrawalDialog
           isOpen={isWithdrawalDialogOpen}

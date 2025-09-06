@@ -5,7 +5,7 @@
 export interface User {
   id: string;
   name: string;
-  loginUsername?: string;
+  loginUsername: string; // The username they use to log in
   password?: string;
   points: number;
   mobile: string;
@@ -114,7 +114,13 @@ function getStoredData<T>(key: string, initialData: T): T {
     if (typeof window === 'undefined') return initialData;
     try {
         const item = window.localStorage.getItem(key);
-        return item ? JSON.parse(item) : initialData;
+        if (item) {
+            return JSON.parse(item);
+        } else {
+            // If no data is in localStorage, initialize it with the default data
+            setStoredData(key, initialData);
+            return initialData;
+        }
     } catch (error) {
         console.error(`Error reading from localStorage for key "${key}":`, error);
         return initialData;
@@ -132,11 +138,16 @@ function setStoredData<T>(key: string, data: T) {
 
 
 // API functions to get the data
-export async function getUserData(userId: string = 'user123'): Promise<User> {
+export async function getUserData(): Promise<User | null> {
     await new Promise(resolve => setTimeout(resolve, 50));
+    const userId = localStorage.getItem("loggedInUserId");
+    if (!userId) {
+        console.warn("No logged in user ID found");
+        return null;
+    }
     const users = getStoredData<User[]>('bacho_users', INITIAL_MOCK_USERS);
-    const user = users.find(u => u.id === userId) || users[0];
-    return user;
+    const user = users.find(u => u.id === userId);
+    return user || null;
 }
 
 export async function getAllUsers(): Promise<User[]> {
@@ -144,22 +155,34 @@ export async function getAllUsers(): Promise<User[]> {
     return getStoredData<User[]>('bacho_users', INITIAL_MOCK_USERS);
 }
 
-export async function addUser(user: User): Promise<User> {
+export async function addUser(user: Omit<User, 'id'> & { id?: string }): Promise<User> {
     await new Promise(resolve => setTimeout(resolve, 50));
-    const users = getStoredData<User[]>('bacho_users', INITIAL_MOCK_USERS);
-    const updatedUsers = [...users, user];
+    const users = await getAllUsers();
+    
+    const mobileExists = users.some(u => u.mobile === user.mobile);
+    if (mobileExists) {
+        throw new Error("This mobile number is already registered.");
+    }
+    const usernameExists = users.some(u => u.loginUsername === user.loginUsername);
+    if (usernameExists) {
+        throw new Error("This username is already taken.");
+    }
+
+    const newUser = { ...user, id: `user-${Date.now()}` };
+    const updatedUsers = [...users, newUser];
     setStoredData('bacho_users', updatedUsers);
     
+    // Also update active users count in appData
     const appData = await getAppData();
     appData.activeUsersCount = updatedUsers.length;
     setStoredData('bacho_app_data', appData);
     
-    return user;
+    return newUser;
 }
 
 export async function updateUser(userId: string, updatedData: Partial<User>): Promise<User | null> {
     await new Promise(resolve => setTimeout(resolve, 100));
-    const users = getStoredData<User[]>('bacho_users', INITIAL_MOCK_USERS);
+    const users = await getAllUsers();
     const userIndex = users.findIndex(u => u.id === userId);
     if (userIndex !== -1) {
         users[userIndex] = { ...users[userIndex], ...updatedData };
@@ -172,7 +195,7 @@ export async function updateUser(userId: string, updatedData: Partial<User>): Pr
 
 export async function getAppData(): Promise<AppData> {
     await new Promise(resolve => setTimeout(resolve, 50));
-    const users = getStoredData<User[]>('bacho_users', INITIAL_MOCK_USERS);
+    const users = await getAllUsers();
     const appData = getStoredData<AppData>('bacho_app_data', INITIAL_MOCK_APP_DATA);
     appData.activeUsersCount = users.length;
     return appData;
@@ -181,15 +204,25 @@ export async function getAppData(): Promise<AppData> {
 export async function getWithdrawalHistory(userId?: string): Promise<WithdrawalRequest[]> {
     await new Promise(resolve => setTimeout(resolve, 50));
     const history = getStoredData<WithdrawalRequest[]>('bacho_withdrawal_history', INITIAL_MOCK_WITHDRAWAL_HISTORY);
-    if (userId) {
-        return history.filter(w => w.userId === userId);
+    
+    // If no userId is provided, assume it's for the currently logged-in user
+    const currentUserId = userId || localStorage.getItem("loggedInUserId");
+
+    if (currentUserId) {
+        return history.filter(w => w.userId === currentUserId);
     }
+    // If no user context, return the full list (for admin)
     return history;
+}
+
+export async function getAllWithdrawalHistory(): Promise<WithdrawalRequest[]> {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    return getStoredData<WithdrawalRequest[]>('bacho_withdrawal_history', INITIAL_MOCK_WITHDRAWAL_HISTORY);
 }
 
 export async function addWithdrawalRequest(requestData: Omit<WithdrawalRequest, 'id' | 'status' | 'date'>) {
     await new Promise(resolve => setTimeout(resolve, 100));
-    const history = getStoredData<WithdrawalRequest[]>('bacho_withdrawal_history', INITIAL_MOCK_WITHDRAWAL_HISTORY);
+    const history = await getAllWithdrawalHistory();
     const newRequest: WithdrawalRequest = {
         ...requestData,
         id: `wr-${Date.now()}`,
@@ -203,11 +236,28 @@ export async function addWithdrawalRequest(requestData: Omit<WithdrawalRequest, 
 
 export async function approveWithdrawalRequest(requestId: string): Promise<WithdrawalRequest | null> {
     await new Promise(resolve => setTimeout(resolve, 100));
-    const history = getStoredData<WithdrawalRequest[]>('bacho_withdrawal_history', INITIAL_MOCK_WITHDRAWAL_HISTORY);
-    const request = history.find(r => r.id === requestId);
-    if(request) {
-        request.status = 'Done';
+    const history = await getAllWithdrawalHistory();
+    const requestIndex = history.findIndex(r => r.id === requestId);
+    
+    if (requestIndex > -1) {
+        history[requestIndex].status = 'Done';
         setStoredData('bacho_withdrawal_history', history);
+
+        // Also deduct points from user and subtract amount from bank balance
+        const request = history[requestIndex];
+        const users = await getAllUsers();
+        const user = users.find(u => u.id === request.userId);
+        const appData = await getAppData();
+
+        if (user && appData) {
+            const pointsToDeduct = request.amount / appData.todaysValue;
+            user.points -= pointsToDeduct;
+            appData.totalBankBalance -= request.amount;
+
+            setStoredData('bacho_users', users);
+            setStoredData('bacho_app_data', appData);
+        }
+        
         return request;
     }
     return null;

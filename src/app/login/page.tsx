@@ -17,28 +17,7 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Recycle } from "lucide-react";
-
-// Mock auth function
-const authenticate = (username, password) => {
-  // Check hardcoded users first
-  if (username === "admin" && password === "adminpass")
-    return { role: "admin" };
-  if (username === "user" && password === "userpass") return { role: "user" };
-  if (username === "delivery" && password === "deliverypass")
-    return { role: "delivery" };
-  
-  // Check for newly registered users in localStorage
-  const signedUpUser = localStorage.getItem("signedUpUser");
-  if (signedUpUser) {
-    const { signedUpUsername, signedUpPassword } = JSON.parse(signedUpUser);
-    if (username === signedUpUsername && password === signedUpPassword) {
-      // For this demo, new users are assigned the 'user' role
-      return { role: "user" };
-    }
-  }
-
-  return null;
-};
+import { getAllUsers } from "@/lib/data";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -47,21 +26,33 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    const user = authenticate(username, password);
-    if (user) {
-      if (user.role === 'admin') {
+    const allUsers = await getAllUsers();
+    
+    // Find user by their login username and password
+    const foundUser = allUsers.find(
+      (u) => u.loginUsername === username && u.password === password
+    );
+
+    if (foundUser) {
+        // Determine role (for this app, only 'user' and 'delivery' for now, admin has separate login)
+        // A more robust system would have the role on the user object.
+        const role = username === 'delivery' ? 'delivery' : 'user';
+
+        // In a real app, you'd set a session cookie or token.
+        // For this demo, we'll use localStorage.
+        localStorage.setItem("userRole", role);
+        localStorage.setItem("loggedInUserId", foundUser.id);
+        
+        router.push("/dashboard");
+
+    } else if (username === "admin" && password === "adminpass") {
         router.push('/admin/login');
-        return;
-      }
-      // In a real app, you'd set a session cookie or token.
-      // For this demo, we'll use localStorage.
-      localStorage.setItem("userRole", user.role);
-      router.push("/dashboard");
-    } else {
+    }
+    else {
       toast({
         title: "Login Failed",
         description: "Invalid username or password.",
