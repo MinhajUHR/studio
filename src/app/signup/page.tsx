@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -29,27 +30,23 @@ export default function SignupPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate network delay for signup
-    setTimeout(() => {
-      // In a real app, this would be an API call to register the user.
-      // Here, we'll save the new user to localStorage for the demo.
-      localStorage.setItem(
-        "signedUpUser",
-        JSON.stringify({
-          signedUpUsername: username,
-          signedUpPassword: password,
-          mobile: mobile,
-          address: ""
-        })
-      );
+    // In a real app, this would be an API call to register the user.
+    // Here, we'll save the new user to localStorage for the demo.
+    localStorage.setItem(
+      "signedUpUser",
+      JSON.stringify({
+        signedUpUsername: username,
+        signedUpPassword: password,
+        mobile: mobile,
+        address: ""
+      })
+    );
 
-      toast({
-        title: "Signup Successful",
-        description: "You can now log in with your new account.",
-      });
-      router.push("/login");
-      setIsLoading(false);
-    }, 1000);
+    toast({
+      title: "Signup Successful",
+      description: "You can now log in with your new account.",
+    });
+    router.push("/login");
   };
 
   return (

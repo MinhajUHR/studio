@@ -51,27 +51,24 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate network delay
-    setTimeout(() => {
-      const user = authenticate(username, password);
-      if (user) {
-        if (user.role === 'admin') {
-          router.push('/admin/login');
-          return;
-        }
-        // In a real app, you'd set a session cookie or token.
-        // For this demo, we'll use localStorage.
-        localStorage.setItem("userRole", user.role);
-        router.push("/dashboard");
-      } else {
-        toast({
-          title: "Login Failed",
-          description: "Invalid username or password.",
-          variant: "destructive",
-        });
+    const user = authenticate(username, password);
+    if (user) {
+      if (user.role === 'admin') {
+        router.push('/admin/login');
+        return;
       }
+      // In a real app, you'd set a session cookie or token.
+      // For this demo, we'll use localStorage.
+      localStorage.setItem("userRole", user.role);
+      router.push("/dashboard");
+    } else {
+      toast({
+        title: "Login Failed",
+        description: "Invalid username or password.",
+        variant: "destructive",
+      });
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (

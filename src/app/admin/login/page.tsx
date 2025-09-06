@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Recycle, ShieldCheck } from "lucide-react";
+import { Loader2, ShieldCheck } from "lucide-react";
 
 // Mock auth function
 const authenticateAdmin = (username, password) => {
@@ -36,23 +36,20 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate network delay
-    setTimeout(() => {
-      const user = authenticateAdmin(username, password);
-      if (user) {
-        // In a real app, you'd set a session cookie or token.
-        // For this demo, we'll use localStorage.
-        localStorage.setItem("userRole", user.role);
-        router.push("/admin/dashboard");
-      } else {
-        toast({
-          title: "Login Failed",
-          description: "Invalid admin username or password.",
-          variant: "destructive",
-        });
-      }
+    const user = authenticateAdmin(username, password);
+    if (user) {
+      // In a real app, you'd set a session cookie or token.
+      // For this demo, we'll use localStorage.
+      localStorage.setItem("userRole", user.role);
+      router.push("/admin/dashboard");
+    } else {
+      toast({
+        title: "Login Failed",
+        description: "Invalid admin username or password.",
+        variant: "destructive",
+      });
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (
