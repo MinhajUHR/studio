@@ -1,9 +1,12 @@
+
 // In a real app, this data would be fetched from a database.
 // For now, we'll use mock data to simulate that.
 
 export interface User {
   id: string;
   name: string;
+  loginUsername?: string;
+  password?: string;
   points: number;
   mobile: string;
   address: string;
@@ -23,14 +26,25 @@ export interface WithdrawalRequest {
     status: 'Done' | 'Processing';
 }
 
-const MOCK_USER: User = {
-    id: 'user123',
-    name: 'Jane Doe',
-    points: 1572,
-    mobile: '01700000000',
-    address: '123 Green Rd, Dhaka',
-    picture: ''
-};
+const MOCK_USERS: User[] = [
+    {
+        id: 'user123',
+        name: 'Jane Doe',
+        points: 1572,
+        mobile: '01700000000',
+        address: '123 Green Rd, Dhaka',
+        picture: ''
+    },
+    {
+        id: 'user456',
+        name: 'John Smith',
+        points: 850,
+        mobile: '01800000000',
+        address: '456 Blue Ave, Chittagong',
+        picture: ''
+    },
+];
+
 
 const MOCK_APP_DATA: AppData = {
     todaysValue: 0.05,
@@ -59,19 +73,26 @@ const MOCK_WITHDRAWAL_HISTORY: WithdrawalRequest[] = [
   },
 ];
 
-const MOCK_DELIVERY_USERS = [
-  { id: "user1", name: "John Doe" },
-  { id: "user2", name: "Jane Smith" },
-  { id: "user3", name: "Sam Wilson" },
-];
-
 
 // API functions to get the data
 export async function getUserData(): Promise<User> {
     // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 50));
-    return MOCK_USER;
+    // For now, return the first user as the "logged in" user
+    return MOCK_USERS[0];
 }
+
+export async function getAllUsers(): Promise<User[]> {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    return MOCK_USERS;
+}
+
+export async function addUser(user: User): Promise<User> {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    MOCK_USERS.push(user);
+    return user;
+}
+
 
 export async function getAppData(): Promise<AppData> {
     // Simulate network delay
@@ -87,7 +108,8 @@ export async function getWithdrawalHistory(): Promise<WithdrawalRequest[]> {
 
 export async function getDeliveryUsers() {
     await new Promise(resolve => setTimeout(resolve, 50));
-    return MOCK_DELIVERY_USERS;
+     // Return a simplified list for the delivery form
+    return MOCK_USERS.map(u => ({ id: u.id, name: u.name }));
 }
 
 // In a real app, these would update the database
@@ -100,6 +122,9 @@ export async function updateTodaysValue(newValue: number): Promise<AppData> {
 export async function addCollectedBottles(userId: string, bottles: number) {
     console.log(`Adding ${bottles} bottles to user ${userId}`);
     await new Promise(resolve => setTimeout(resolve, 100));
-    // In a real app, you'd find the user and add points.
+    const user = MOCK_USERS.find(u => u.id === userId);
+    if(user) {
+        user.points += bottles;
+    }
     return { success: true };
 }

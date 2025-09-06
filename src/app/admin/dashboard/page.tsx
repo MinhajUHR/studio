@@ -3,10 +3,10 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Skeleton } from '@/components/ui/skeleton';
 import AdminPanel from '@/components/admin-panel';
 import { Button } from '@/components/ui/button';
 import { LogOut, Recycle } from 'lucide-react';
+import UsersTable from '@/components/users-table';
 
 
 export default function AdminDashboardPage() {
@@ -58,8 +58,14 @@ export default function AdminDashboardPage() {
                 </Button>
             </header>
             <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-                <h1 className="text-2xl font-bold font-headline">Admin Dashboard</h1>
-                <AdminPanel />
+                <div className='space-y-4'>
+                    <h1 className="text-2xl font-bold font-headline">Admin Dashboard</h1>
+                    <AdminPanel />
+                </div>
+                <div className='space-y-4 mt-4'>
+                     <h1 className="text-2xl font-bold font-headline">Users</h1>
+                    <UsersTable />
+                </div>
             </main>
         </div>
     )
