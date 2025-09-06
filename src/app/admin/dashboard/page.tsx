@@ -3,10 +3,12 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import AdminPanel from '@/components/admin-panel';
+import AdminDashboardMetrics from '@/components/admin-dashboard-metrics';
 import { Button } from '@/components/ui/button';
 import { LogOut, Recycle } from 'lucide-react';
 import UsersTable from '@/components/users-table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import WithdrawalRequestsTable from '@/components/withdrawal-requests-table';
 
 
 export default function AdminDashboardPage() {
@@ -58,14 +60,22 @@ export default function AdminDashboardPage() {
                 </Button>
             </header>
             <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-                <div className='space-y-4'>
-                    <h1 className="text-2xl font-bold font-headline">Admin Dashboard</h1>
-                    <AdminPanel />
-                </div>
-                <div className='space-y-4 mt-4'>
-                     <h1 className="text-2xl font-bold font-headline">Users</h1>
+                <Tabs defaultValue="dashboard" className="w-full">
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+                    <TabsTrigger value="users">Users</TabsTrigger>
+                    <TabsTrigger value="withdrawals">Withdrawals</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="dashboard">
+                     <AdminDashboardMetrics />
+                  </TabsContent>
+                  <TabsContent value="users">
                     <UsersTable />
-                </div>
+                  </TabsContent>
+                  <TabsContent value="withdrawals">
+                    <WithdrawalRequestsTable />
+                  </TabsContent>
+                </Tabs>
             </main>
         </div>
     )

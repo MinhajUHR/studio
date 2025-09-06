@@ -36,7 +36,7 @@ import { AnimatedNumber } from "./animated-number";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Terminal } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
-import { getAppData, getUserData, type AppData, type User } from "@/lib/data";
+import { getAppData, getUserData, type User, addWithdrawalRequest } from "@/lib/data";
 
 const MIN_WITHDRAWAL_AMOUNT = 20;
 
@@ -171,18 +171,30 @@ export default function WithdrawalDialog({
   }
 
 
-  const onSubmit = (data: WithdrawalFormValues) => {
+  const onSubmit = async (data: WithdrawalFormValues) => {
+    if(!currentUser) return;
     setIsLoading(true);
-    console.log("Withdrawal Request:", data);
+    
+    await addWithdrawalRequest({
+      userId: currentUser.id,
+      userName: currentUser.name,
+      amount: data.amount,
+      method: data.method,
+      accountInfo: {
+        bkashNumber: data.bkashNumber,
+        nagadNumber: data.nagadNumber,
+        bankName: data.bankName,
+        branchName: data.branchName,
+        accountNumber: data.accountNumber,
+      }
+    });
 
-    setTimeout(() => {
-      toast({
-        title: "Withdrawal Successful",
-        description: `Your request to withdraw ৳${data.amount.toFixed(2)} has been processed.`,
-      });
-      setIsLoading(false);
-      setIsOpen(false);
-    }, 1500);
+    toast({
+      title: "Request Submitted",
+      description: `Your request to withdraw ৳${data.amount.toFixed(2)} is being processed.`,
+    });
+    setIsLoading(false);
+    setIsOpen(false);
   };
 
   const canWithdraw = totalEarnings >= MIN_WITHDRAWAL_AMOUNT;
@@ -432,7 +444,7 @@ export default function WithdrawalDialog({
                     {isLoading && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     )}
-                    {isLoading ? "Processing..." : "Withdraw"}
+                    {isLoading ? "Submitting..." : "Submit Request"}
                   </Button>
                 </DialogFooter>
               </form>

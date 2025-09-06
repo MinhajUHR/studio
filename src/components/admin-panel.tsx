@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -41,6 +42,7 @@ export default function AdminPanel() {
   );
   const [isSuggesting, setIsSuggesting] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [key, setKey] = useState(0); // Add a key to force re-render
 
   useEffect(() => {
     async function fetchData() {
@@ -48,7 +50,7 @@ export default function AdminPanel() {
       setAppData(data);
     }
     fetchData();
-  }, []);
+  }, [key]);
 
   const form = useForm<z.infer<typeof valueSchema>>({
     resolver: zodResolver(valueSchema),
@@ -59,8 +61,8 @@ export default function AdminPanel() {
 
   const handleUpdateValue = async (values: z.infer<typeof valueSchema>) => {
     setIsUpdating(true);
-    const updatedData = await updateTodaysValue(values.newValue);
-    setAppData(updatedData);
+    await updateTodaysValue(values.newValue);
+    setKey(prevKey => prevKey + 1); // Trigger re-fetch and re-render
     setIsUpdating(false);
     toast({
       title: "Success",

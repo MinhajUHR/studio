@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { getAllUsers, type User } from '@/lib/data';
+import { Button } from './ui/button';
+import { Edit } from 'lucide-react';
 
 
 export default function UsersTable() {
@@ -38,7 +40,8 @@ export default function UsersTable() {
                     <TableHead>Username</TableHead>
                     <TableHead>Mobile</TableHead>
                     <TableHead>Address</TableHead>
-                    <TableHead className="text-right">Points</TableHead>
+                    <TableHead>Points</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -47,7 +50,12 @@ export default function UsersTable() {
                         <TableCell className="font-medium">{user.name}</TableCell>
                         <TableCell>{user.mobile}</TableCell>
                         <TableCell>{user.address || 'Not set'}</TableCell>
-                        <TableCell className="text-right">{user.points}</TableCell>
+                        <TableCell>{user.points}</TableCell>
+                        <TableCell className="text-right">
+                           <Button variant="outline" size="sm">
+                               <Edit className="mr-2 h-4 w-4" /> Edit
+                           </Button>
+                        </TableCell>
                     </TableRow>
                     ))}
                 </TableBody>

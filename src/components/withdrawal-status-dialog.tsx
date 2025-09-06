@@ -34,7 +34,8 @@ export default function WithdrawalStatusDialog({
 
     useEffect(() => {
         async function loadHistory() {
-            const data = await getWithdrawalHistory();
+            // This needs to be dynamic later, for now we hardcode the user
+            const data = await getWithdrawalHistory('user123');
             setHistory(data);
         }
         if (isOpen) {
@@ -65,8 +66,8 @@ export default function WithdrawalStatusDialog({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {history.map((item, index) => (
-                <TableRow key={index}>
+              {history.map((item) => (
+                <TableRow key={item.id}>
                   <TableCell className="font-medium">{item.date}</TableCell>
                   <TableCell>৳{item.amount.toFixed(2)}</TableCell>
                   <TableCell>{item.method}</TableCell>
@@ -76,7 +77,7 @@ export default function WithdrawalStatusDialog({
                       className={
                         item.status === "Done"
                           ? "bg-primary/80"
-                          : "bg-accent/80 text-accent-foreground"
+                          : item.status === "Processing" ? "bg-accent/80 text-accent-foreground" : ""
                       }
                     >
                       {item.status}
