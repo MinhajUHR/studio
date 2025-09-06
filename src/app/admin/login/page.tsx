@@ -76,7 +76,6 @@ export default function AdminLoginPage() {
                 <Label htmlFor="username">Username</Label>
                 <Input
                   id="username"
-                  placeholder="e.g., MinhajUHR"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
@@ -87,7 +86,6 @@ export default function AdminLoginPage() {
                 <Input
                   id="password"
                   type="password"
-                  placeholder="e.g., Muhr2003@"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
