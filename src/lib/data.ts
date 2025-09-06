@@ -1,6 +1,6 @@
 
 // In a real app, this data would be fetched from a database.
-// For now, we'll use mock data to simulate that.
+// For this demo, we use localStorage to simulate persistence.
 
 export interface User {
   id: string;
@@ -37,10 +37,12 @@ export interface WithdrawalRequest {
     }
 }
 
-const MOCK_USERS: User[] = [
+const INITIAL_MOCK_USERS: User[] = [
     {
         id: 'user123',
         name: 'Jane Doe',
+        loginUsername: 'user',
+        password: 'userpass',
         points: 1572,
         mobile: '01700000000',
         address: '123 Green Rd, Dhaka',
@@ -49,6 +51,8 @@ const MOCK_USERS: User[] = [
     {
         id: 'user456',
         name: 'John Smith',
+        loginUsername: 'delivery',
+        password: 'deliverypass',
         points: 850,
         mobile: '01800000000',
         address: '456 Blue Ave, Chittagong',
@@ -57,14 +61,14 @@ const MOCK_USERS: User[] = [
 ];
 
 
-const MOCK_APP_DATA: AppData = {
+const INITIAL_MOCK_APP_DATA: AppData = {
     todaysValue: 0.05,
     totalBottlesCollected: 58430,
     activeUsersCount: 2,
     totalBankBalance: 150000,
 };
 
-let MOCK_WITHDRAWAL_HISTORY: WithdrawalRequest[] = [
+let INITIAL_MOCK_WITHDRAWAL_HISTORY: WithdrawalRequest[] = [
   {
     id: 'wr-1',
     userId: 'user123',
@@ -105,74 +109,105 @@ let MOCK_WITHDRAWAL_HISTORY: WithdrawalRequest[] = [
   },
 ];
 
+// Helper functions to interact with localStorage
+function getStoredData<T>(key: string, initialData: T): T {
+    if (typeof window === 'undefined') return initialData;
+    try {
+        const item = window.localStorage.getItem(key);
+        return item ? JSON.parse(item) : initialData;
+    } catch (error) {
+        console.error(`Error reading from localStorage for key "${key}":`, error);
+        return initialData;
+    }
+}
+
+function setStoredData<T>(key: string, data: T) {
+    if (typeof window === 'undefined') return;
+    try {
+        window.localStorage.setItem(key, JSON.stringify(data));
+    } catch (error) {
+        console.error(`Error writing to localStorage for key "${key}":`, error);
+    }
+}
+
 
 // API functions to get the data
 export async function getUserData(userId: string = 'user123'): Promise<User> {
-    // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 50));
-    // For now, return the first user as the "logged in" user unless specified
-    const user = MOCK_USERS.find(u => u.id === userId) || MOCK_USERS[0];
+    const users = getStoredData<User[]>('bacho_users', INITIAL_MOCK_USERS);
+    const user = users.find(u => u.id === userId) || users[0];
     return user;
 }
 
 export async function getAllUsers(): Promise<User[]> {
     await new Promise(resolve => setTimeout(resolve, 50));
-    return MOCK_USERS;
+    return getStoredData<User[]>('bacho_users', INITIAL_MOCK_USERS);
 }
 
 export async function addUser(user: User): Promise<User> {
     await new Promise(resolve => setTimeout(resolve, 50));
-    MOCK_USERS.push(user);
-    MOCK_APP_DATA.activeUsersCount = MOCK_USERS.length;
+    const users = getStoredData<User[]>('bacho_users', INITIAL_MOCK_USERS);
+    const updatedUsers = [...users, user];
+    setStoredData('bacho_users', updatedUsers);
+    
+    const appData = await getAppData();
+    appData.activeUsersCount = updatedUsers.length;
+    setStoredData('bacho_app_data', appData);
+    
     return user;
 }
 
 export async function updateUser(userId: string, updatedData: Partial<User>): Promise<User | null> {
     await new Promise(resolve => setTimeout(resolve, 100));
-    const userIndex = MOCK_USERS.findIndex(u => u.id === userId);
+    const users = getStoredData<User[]>('bacho_users', INITIAL_MOCK_USERS);
+    const userIndex = users.findIndex(u => u.id === userId);
     if (userIndex !== -1) {
-        MOCK_USERS[userIndex] = { ...MOCK_USERS[userIndex], ...updatedData };
-        return MOCK_USERS[userIndex];
+        users[userIndex] = { ...users[userIndex], ...updatedData };
+        setStoredData('bacho_users', users);
+        return users[userIndex];
     }
     return null;
 }
 
 
 export async function getAppData(): Promise<AppData> {
-    // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 50));
-    // Recalculate totals
-    MOCK_APP_DATA.activeUsersCount = MOCK_USERS.length;
-    return MOCK_APP_DATA;
+    const users = getStoredData<User[]>('bacho_users', INITIAL_MOCK_USERS);
+    const appData = getStoredData<AppData>('bacho_app_data', INITIAL_MOCK_APP_DATA);
+    appData.activeUsersCount = users.length;
+    return appData;
 }
 
 export async function getWithdrawalHistory(userId?: string): Promise<WithdrawalRequest[]> {
-    // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 50));
+    const history = getStoredData<WithdrawalRequest[]>('bacho_withdrawal_history', INITIAL_MOCK_WITHDRAWAL_HISTORY);
     if (userId) {
-        return MOCK_WITHDRAWAL_HISTORY.filter(w => w.userId === userId);
+        return history.filter(w => w.userId === userId);
     }
-    return MOCK_WITHDRAWAL_HISTORY;
+    return history;
 }
 
 export async function addWithdrawalRequest(requestData: Omit<WithdrawalRequest, 'id' | 'status' | 'date'>) {
     await new Promise(resolve => setTimeout(resolve, 100));
+    const history = getStoredData<WithdrawalRequest[]>('bacho_withdrawal_history', INITIAL_MOCK_WITHDRAWAL_HISTORY);
     const newRequest: WithdrawalRequest = {
         ...requestData,
         id: `wr-${Date.now()}`,
         status: 'Processing',
         date: new Date().toISOString().split('T')[0], // a YYYY-MM-DD string
     };
-    // Add to the beginning of the array
-    MOCK_WITHDRAWAL_HISTORY.unshift(newRequest);
+    const updatedHistory = [newRequest, ...history];
+    setStoredData('bacho_withdrawal_history', updatedHistory);
     return newRequest;
 }
 
 export async function approveWithdrawalRequest(requestId: string): Promise<WithdrawalRequest | null> {
     await new Promise(resolve => setTimeout(resolve, 100));
-    const request = MOCK_WITHDRAWAL_HISTORY.find(r => r.id === requestId);
+    const history = getStoredData<WithdrawalRequest[]>('bacho_withdrawal_history', INITIAL_MOCK_WITHDRAWAL_HISTORY);
+    const request = history.find(r => r.id === requestId);
     if(request) {
         request.status = 'Done';
+        setStoredData('bacho_withdrawal_history', history);
         return request;
     }
     return null;
@@ -181,31 +216,38 @@ export async function approveWithdrawalRequest(requestId: string): Promise<Withd
 
 export async function getDeliveryUsers() {
     await new Promise(resolve => setTimeout(resolve, 50));
-     // Return a simplified list for the delivery form
-    return MOCK_USERS.map(u => ({ id: u.id, name: u.name }));
+    const users = await getAllUsers();
+    return users.map(u => ({ id: u.id, name: u.name }));
 }
 
-// In a real app, these would update the database
 export async function updateTodaysValue(newValue: number): Promise<AppData> {
     await new Promise(resolve => setTimeout(resolve, 100));
-    MOCK_APP_DATA.todaysValue = newValue;
-    return MOCK_APP_DATA;
+    const appData = await getAppData();
+    appData.todaysValue = newValue;
+    setStoredData('bacho_app_data', appData);
+    return appData;
 }
 
 export async function updateBankBalance(newBalance: number): Promise<AppData> {
     await new Promise(resolve => setTimeout(resolve, 100));
-    MOCK_APP_DATA.totalBankBalance = newBalance;
-    return MOCK_APP_DATA;
+    const appData = await getAppData();
+    appData.totalBankBalance = newBalance;
+    setStoredData('bacho_app_data', appData);
+    return appData;
 }
 
 export async function addCollectedBottles(userId: string, bottles: number) {
-    console.log(`Adding ${bottles} bottles to user ${userId}`);
     await new Promise(resolve => setTimeout(resolve, 100));
-    const user = MOCK_USERS.find(u => u.id === userId);
+    const users = await getAllUsers();
+    const user = users.find(u => u.id === userId);
     if(user) {
         user.points += bottles;
+        setStoredData('bacho_users', users);
     }
-    // Update total collected bottles
-    MOCK_APP_DATA.totalBottlesCollected += bottles;
+    
+    const appData = await getAppData();
+    appData.totalBottlesCollected += bottles;
+    setStoredData('bacho_app_data', appData);
+
     return { success: true };
 }
