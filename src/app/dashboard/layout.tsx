@@ -13,12 +13,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Hand, Landmark, LogOut, User, Recycle } from "lucide-react";
+import { Hand, Landmark, LogOut, User, Recycle, History } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import UpdateBioDialog from "@/components/update-bio-dialog";
 import WithdrawalDialog from "@/components/withdrawal-dialog";
 import CollectionDialog from "@/components/collection-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import WithdrawalStatusDialog from "@/components/withdrawal-status-dialog";
 
 // Mock data, in a real app this would come from an API
 const MOCK_USER_DATA = {
@@ -38,6 +39,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [isBioDialogOpen, setIsBioDialogOpen] = useState(false);
   const [isWithdrawalDialogOpen, setIsWithdrawalDialogOpen] = useState(false);
   const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
+  const [isWithdrawalStatusDialogOpen, setIsWithdrawalStatusDialogOpen] = useState(false);
   const [totalEarnings, setTotalEarnings] = useState(0);
 
   useEffect(() => {
@@ -144,6 +146,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                         </TooltipContent>
                     )}
                 </Tooltip>
+
+                <DropdownMenuItem onClick={() => setIsWithdrawalStatusDialogOpen(true)} className="cursor-pointer">
+                  <History className="mr-2 h-4 w-4" />
+                  <span>Withdrawal Status</span>
+                </DropdownMenuItem>
                 
                 <DropdownMenuItem onClick={() => setIsCollectionDialogOpen(true)} className="cursor-pointer">
                   <Hand className="mr-2 h-4 w-4" />
@@ -172,6 +179,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <CollectionDialog
           isOpen={isCollectionDialogOpen}
           setIsOpen={setIsCollectionDialogOpen}
+        />
+        <WithdrawalStatusDialog
+          isOpen={isWithdrawalStatusDialogOpen}
+          setIsOpen={setIsWithdrawalStatusDialogOpen}
         />
       </div>
     </TooltipProvider>
