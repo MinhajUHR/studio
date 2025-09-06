@@ -127,6 +127,16 @@ export async function addUser(user: User): Promise<User> {
     return user;
 }
 
+export async function updateUser(userId: string, updatedData: Partial<User>): Promise<User | null> {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    const userIndex = MOCK_USERS.findIndex(u => u.id === userId);
+    if (userIndex !== -1) {
+        MOCK_USERS[userIndex] = { ...MOCK_USERS[userIndex], ...updatedData };
+        return MOCK_USERS[userIndex];
+    }
+    return null;
+}
+
 
 export async function getAppData(): Promise<AppData> {
     // Simulate network delay
