@@ -67,7 +67,7 @@ export default function EditUserDialog({
       form.reset({
         name: user.name,
         mobile: user.mobile,
-        address: user.address,
+        address: user.address || "",
         points: user.points,
       });
     }

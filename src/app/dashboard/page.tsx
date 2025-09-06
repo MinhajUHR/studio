@@ -35,6 +35,7 @@ export default function Dashboard({ layoutKey }: { layoutKey?: number }) {
     );
   }
 
+  // Passing the key forces the component to re-mount and re-fetch data
   switch (userRole) {
     case "user":
       return <UserDashboard key={layoutKey} />;
