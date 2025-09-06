@@ -20,15 +20,9 @@ import WithdrawalDialog from "@/components/withdrawal-dialog";
 import CollectionDialog from "@/components/collection-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import WithdrawalStatusDialog from "@/components/withdrawal-status-dialog";
+import { getAppData, getUserData } from "@/lib/data";
 
-// Mock data, in a real app this would come from an API
-const MOCK_USER_DATA = {
-  points: 1572,
-};
-const MOCK_APP_DATA = {
-  todaysValue: 0.05,
-};
-
+const MIN_WITHDRAWAL_AMOUNT = 20;
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -48,19 +42,28 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     
     if (!role) {
       router.push("/login");
-    } else {
-      setUserRole(role);
-      const earnings = MOCK_USER_DATA.points * MOCK_APP_DATA.todaysValue;
-      setTotalEarnings(earnings);
-      if (signedUpUser) {
-        const userData = JSON.parse(signedUpUser);
-        setUserImage(userData.picture || null);
-        setUsername(userData.signedUpUsername || role);
-      } else {
-        setUsername(role);
-      }
-      setIsLoading(false);
+      return;
+    } 
+    
+    async function loadData() {
+        setUserRole(role);
+        const [user, appData] = await Promise.all([getUserData(), getAppData()]);
+        const earnings = user.points * appData.todaysValue;
+        setTotalEarnings(earnings);
+
+        if (signedUpUser) {
+            const localUserData = JSON.parse(signedUpUser);
+            setUserImage(localUserData.picture || null);
+            setUsername(localUserData.signedUpUsername || role);
+        } else {
+            setUsername(user.name || role);
+            setUserImage(user.picture || null);
+        }
+        setIsLoading(false);
     }
+
+    loadData();
+
   }, [router]);
 
   const handleLogout = () => {
@@ -69,7 +72,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     router.push("/login");
   };
 
-  const isWithdrawalDisabled = totalEarnings < 20;
+  const isWithdrawalDisabled = totalEarnings < MIN_WITHDRAWAL_AMOUNT;
 
   if (isLoading) {
     return (
@@ -142,7 +145,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     </TooltipTrigger>
                     {isWithdrawalDisabled && (
                         <TooltipContent side="left" align="center">
-                            <p>You need at least ৳20 to withdraw.</p>
+                            <p>You need at least ৳{MIN_WITHDRAWAL_AMOUNT} to withdraw.</p>
                         </TooltipContent>
                     )}
                 </Tooltip>

@@ -25,11 +25,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+import { getUserData } from "@/lib/data";
 
-// Mock data
-const MOCK_USER_DATA = {
-  points: 1572,
-};
 
 const BOTTLE_SIZES = [
   { id: "s250ml", label: "250ml" },
@@ -95,12 +92,21 @@ export default function RequestDeliveryDialog({
   });
 
   useEffect(() => {
+    async function loadUserAddress() {
+       const user = await getUserData();
+       const signedUpUser = localStorage.getItem("signedUpUser");
+       if (signedUpUser) {
+         const userData = JSON.parse(signedUpUser);
+         if (userData.address) {
+            form.setValue("address", userData.address);
+         }
+       } else if(user.address) {
+          form.setValue("address", user.address);
+       }
+    }
     if (isOpen) {
-      const signedUpUser = localStorage.getItem("signedUpUser");
-      if (signedUpUser) {
-        const userData = JSON.parse(signedUpUser);
+        loadUserAddress();
         form.reset({
-          address: userData.address || "",
           bottles: {
             s250ml: 0,
             s500ml: 0,
@@ -110,7 +116,6 @@ export default function RequestDeliveryDialog({
             s8l: 0,
           }
         });
-      }
     }
   }, [isOpen, form]);
 

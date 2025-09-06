@@ -29,21 +29,25 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PackageCheck, User as UserIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import { addCollectedBottles, getDeliveryUsers } from "@/lib/data";
 
 const formSchema = z.object({
   userId: z.string().min(1, "Please select a user."),
   bottles: z.coerce.number().int().min(1, "Must be at least 1 bottle."),
 });
 
-// Mock data
-const MOCK_USERS = [
-  { id: "user1", name: "John Doe" },
-  { id: "user2", name: "Jane Smith" },
-  { id: "user3", name: "Sam Wilson" },
-];
-
 export default function DeliveryForm() {
   const { toast } = useToast();
+  const [users, setUsers] = useState<{id: string, name: string}[]>([]);
+
+  useEffect(() => {
+    async function loadUsers() {
+      const deliveryUsers = await getDeliveryUsers();
+      setUsers(deliveryUsers);
+    }
+    loadUsers();
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -53,10 +57,10 @@ export default function DeliveryForm() {
     },
   });
 
-  const onSubmit = (values: z.infer<typeof formSchema>) => {
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
     // In a real app, you would send this to the server
-    console.log(values);
-    const selectedUser = MOCK_USERS.find((u) => u.id === values.userId);
+    await addCollectedBottles(values.userId, values.bottles);
+    const selectedUser = users.find((u) => u.id === values.userId);
     toast({
       title: "Success!",
       description: `${values.bottles} bottles (points) added for ${selectedUser?.name}.`,
@@ -95,7 +99,7 @@ export default function DeliveryForm() {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {MOCK_USERS.map((user) => (
+                      {users.map((user) => (
                         <SelectItem key={user.id} value={user.id}>
                           {user.name}
                         </SelectItem>

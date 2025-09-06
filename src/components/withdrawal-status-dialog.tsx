@@ -18,28 +18,8 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { History } from "lucide-react";
-
-// Mock data, in a real app this would come from an API
-const MOCK_WITHDRAWAL_HISTORY = [
-  {
-    date: "2024-08-15",
-    amount: 50.75,
-    method: "bKash",
-    status: "Done",
-  },
-  {
-    date: "2024-09-01",
-    amount: 120.0,
-    method: "Bank Transfer",
-    status: "Processing",
-  },
-  {
-    date: "2024-07-20",
-    amount: 35.5,
-    method: "Nagad",
-    status: "Done",
-  },
-];
+import { useEffect, useState } from "react";
+import { getWithdrawalHistory, type WithdrawalRequest } from "@/lib/data";
 
 interface WithdrawalStatusDialogProps {
   isOpen: boolean;
@@ -50,6 +30,18 @@ export default function WithdrawalStatusDialog({
   isOpen,
   setIsOpen,
 }: WithdrawalStatusDialogProps) {
+    const [history, setHistory] = useState<WithdrawalRequest[]>([]);
+
+    useEffect(() => {
+        async function loadHistory() {
+            const data = await getWithdrawalHistory();
+            setHistory(data);
+        }
+        if (isOpen) {
+            loadHistory();
+        }
+    }, [isOpen]);
+
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-lg">
@@ -73,7 +65,7 @@ export default function WithdrawalStatusDialog({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {MOCK_WITHDRAWAL_HISTORY.map((item, index) => (
+              {history.map((item, index) => (
                 <TableRow key={index}>
                   <TableCell className="font-medium">{item.date}</TableCell>
                   <TableCell>৳{item.amount.toFixed(2)}</TableCell>

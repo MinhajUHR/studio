@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -27,35 +27,42 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { getAppData, updateTodaysValue, type AppData } from "@/lib/data";
+import { Skeleton } from "./ui/skeleton";
 
 const valueSchema = z.object({
   newValue: z.coerce.number().min(0, "Value must be positive."),
 });
 
-// Mock data
-const MOCK_DATA = {
-  todaysValue: 0.05,
-  totalBottlesCollected: 58430,
-  activeUsersCount: 253,
-};
-
 export default function AdminPanel() {
   const { toast } = useToast();
-  const [currentValue, setCurrentValue] = useState(MOCK_DATA.todaysValue);
+  const [appData, setAppData] = useState<AppData | null>(null);
   const [suggestion, setSuggestion] = useState<SuggestTodaysValueOutput | null>(
     null
   );
   const [isSuggesting, setIsSuggesting] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  useEffect(() => {
+    async function fetchData() {
+      const data = await getAppData();
+      setAppData(data);
+    }
+    fetchData();
+  }, []);
 
   const form = useForm<z.infer<typeof valueSchema>>({
     resolver: zodResolver(valueSchema),
-    defaultValues: {
-      newValue: currentValue,
+    values: {
+      newValue: appData?.todaysValue ?? 0,
     },
   });
 
-  const handleUpdateValue = (values: z.infer<typeof valueSchema>) => {
-    setCurrentValue(values.newValue);
+  const handleUpdateValue = async (values: z.infer<typeof valueSchema>) => {
+    setIsUpdating(true);
+    const updatedData = await updateTodaysValue(values.newValue);
+    setAppData(updatedData);
+    setIsUpdating(false);
     toast({
       title: "Success",
       description: `Today's Value has been updated to ৳${values.newValue}.`,
@@ -63,12 +70,13 @@ export default function AdminPanel() {
   };
 
   const handleGetSuggestion = async () => {
+    if (!appData) return;
     setIsSuggesting(true);
     setSuggestion(null);
     try {
       const result = await suggestTodaysValue({
-        totalBottlesCollected: MOCK_DATA.totalBottlesCollected,
-        activeUsersCount: MOCK_DATA.activeUsersCount,
+        totalBottlesCollected: appData.totalBottlesCollected,
+        activeUsersCount: appData.activeUsersCount,
       });
       setSuggestion(result);
     } catch (error) {
@@ -93,6 +101,18 @@ export default function AdminPanel() {
       });
     }
   };
+  
+  if (!appData) {
+      return (
+          <div className="grid gap-6 lg:grid-cols-2">
+              <div className="space-y-6">
+                 <Skeleton className="h-40 w-full" />
+                 <Skeleton className="h-56 w-full" />
+              </div>
+              <Skeleton className="h-96 w-full" />
+          </div>
+      )
+  }
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -106,7 +126,7 @@ export default function AdminPanel() {
           </CardHeader>
           <CardContent>
             <p className="text-4xl font-bold font-headline text-primary">
-              ৳{currentValue.toFixed(4)}
+              ৳{appData.todaysValue.toFixed(4)}
             </p>
             <p className="text-xs text-muted-foreground">per point</p>
           </CardContent>
@@ -138,7 +158,10 @@ export default function AdminPanel() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit">Update Value</Button>
+                <Button type="submit" disabled={isUpdating}>
+                   {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                   {isUpdating ? "Updating..." : "Update Value"}
+                </Button>
               </form>
             </Form>
           </CardContent>
@@ -157,13 +180,13 @@ export default function AdminPanel() {
           <div className="flex justify-between text-sm p-3 bg-muted rounded-md">
             <span>Total Bottles Collected:</span>
             <span className="font-semibold">
-              {MOCK_DATA.totalBottlesCollected.toLocaleString()}
+              {appData.totalBottlesCollected.toLocaleString()}
             </span>
           </div>
           <div className="flex justify-between text-sm p-3 bg-muted rounded-md">
             <span>Active Users:</span>
             <span className="font-semibold">
-              {MOCK_DATA.activeUsersCount.toLocaleString()}
+              {appData.activeUsersCount.toLocaleString()}
             </span>
           </div>
           <Button

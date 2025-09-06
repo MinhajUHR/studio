@@ -36,14 +36,7 @@ import { AnimatedNumber } from "./animated-number";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Terminal } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
-
-// Mock data for user points and today's value
-const MOCK_USER_DATA = {
-  points: 1572,
-};
-const MOCK_APP_DATA = {
-  todaysValue: 0.05,
-};
+import { getAppData, getUserData, type AppData, type User } from "@/lib/data";
 
 const MIN_WITHDRAWAL_AMOUNT = 20;
 
@@ -51,11 +44,7 @@ const baseSchema = z.object({
   amount: z.coerce
     .number()
     .positive("Amount must be positive.")
-    .min(MIN_WITHDRAWAL_AMOUNT, `Minimum withdrawal amount is ৳${MIN_WITHDRAWAL_AMOUNT}.`)
-    .max(
-      MOCK_USER_DATA.points * MOCK_APP_DATA.todaysValue,
-      "Cannot withdraw more than your earnings."
-    ),
+    .min(MIN_WITHDRAWAL_AMOUNT, `Minimum withdrawal amount is ৳${MIN_WITHDRAWAL_AMOUNT}.`),
   method: z.string().min(1, "Please select a withdrawal method."),
   bkashNumber: z.string().optional(),
   bkashNumberSource: z.enum(["bio", "other"]).optional(),
@@ -66,52 +55,9 @@ const baseSchema = z.object({
   accountNumber: z.string().optional(),
 });
 
-const withdrawalSchema = baseSchema.superRefine((data, ctx) => {
-    if (data.method === "bkash") {
-      if (!data.bkashNumberSource) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Please select a bKash number source.",
-          path: ["bkashNumberSource"],
-        });
-      }
-      if (!data.bkashNumber || data.bkashNumber.length < 11) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Please enter a valid bKash number.",
-          path: ["bkashNumber"],
-        });
-      }
-    }
-    if (data.method === "nagad") {
-       if (!data.nagadNumberSource) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Please select a Nagad number source.",
-          path: ["nagadNumberSource"],
-        });
-      }
-      if (!data.nagadNumber || data.nagadNumber.length < 11) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Please enter a valid Nagad number.",
-          path: ["nagadNumber"],
-        });
-      }
-    }
-    if (data.method === 'bank') {
-      if (!data.bankName) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Bank name is required.', path: ['bankName'] });
-      }
-      if (!data.branchName) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Branch name is required.', path: ['branchName'] });
-      }
-      if (!data.accountNumber) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Account number is required.', path: ['accountNumber'] });
-      }
-    }
-});
-
+// We need to define this separately because we can't use variables in the schema definition
+// that are only available inside the component. We'll refine it dynamically in the component.
+let withdrawalSchema = baseSchema;
 
 type WithdrawalFormValues = z.infer<typeof withdrawalSchema>;
 
@@ -127,9 +73,10 @@ export default function WithdrawalDialog({
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [totalEarnings, setTotalEarnings] = useState(0);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   const form = useForm<WithdrawalFormValues>({
-    resolver: zodResolver(withdrawalSchema),
+    // We'll set the dynamic resolver inside useEffect
     defaultValues: {
       amount: '' as unknown as number,
       method: "",
@@ -146,47 +93,51 @@ export default function WithdrawalDialog({
   const selectedMethod = form.watch("method");
 
   useEffect(() => {
-    if (isOpen) {
-      const earnings = MOCK_USER_DATA.points * MOCK_APP_DATA.todaysValue;
+    async function loadData() {
+      const [user, appData] = await Promise.all([getUserData(), getAppData()]);
+      const earnings = user.points * appData.todaysValue;
       setTotalEarnings(earnings);
-      
-      const dynamicSchema = baseSchema.superRefine((data, ctx) => {
-        if (data.method === "bkash") {
-           if (!data.bkashNumberSource) {
-             ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please select a bKash number source.", path: ["bkashNumberSource"] });
-           }
-           if (!data.bkashNumber || data.bkashNumber.length < 11) {
-             ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please enter a valid bKash number.", path: ["bkashNumber"] });
-           }
-        }
-        if (data.method === "nagad") {
-           if (!data.nagadNumberSource) {
-             ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please select a Nagad number source.", path: ["nagadNumberSource"] });
-           }
-           if (!data.nagadNumber || data.nagadNumber.length < 11) {
-             ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please enter a valid Nagad number.", path: ["nagadNumber"] });
-           }
-        }
-        if (data.method === 'bank') {
+      setCurrentUser(user);
+
+      // Create a dynamic schema that can access the 'earnings' value
+      const dynamicSchema = baseSchema.extend({
+          amount: baseSchema.shape.amount.max(earnings, "Cannot withdraw more than your earnings."),
+      }).superRefine((data, ctx) => {
+          if (data.method === "bkash") {
+            if (!data.bkashNumberSource) {
+              ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please select a bKash number source.", path: ["bkashNumberSource"] });
+            }
+            if (!data.bkashNumber || data.bkashNumber.length < 11) {
+              ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please enter a valid bKash number.", path: ["bkashNumber"] });
+            }
+          }
+          if (data.method === "nagad") {
+            if (!data.nagadNumberSource) {
+              ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please select a Nagad number source.", path: ["nagadNumberSource"] });
+            }
+            if (!data.nagadNumber || data.nagadNumber.length < 11) {
+              ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please enter a valid Nagad number.", path: ["nagadNumber"] });
+            }
+          }
+          if (data.method === 'bank') {
             if (!data.bankName) {
-                ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Bank name is required.', path: ['bankName'] });
+              ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Bank name is required.', path: ['bankName'] });
             }
             if (!data.branchName) {
-                ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Branch name is required.', path: ['branchName'] });
+              ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Branch name is required.', path: ['branchName'] });
             }
             if (!data.accountNumber) {
-                ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Account number is required.', path: ['accountNumber'] });
+              ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Account number is required.', path: ['accountNumber'] });
             }
-        }
-        if (data.amount > earnings) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: "Cannot withdraw more than your earnings.",
-                path: ["amount"],
-            });
-        }
+          }
       });
-
+      
+      // @ts-ignore - Update the resolver with the dynamic schema
+      form.resolver = zodResolver(dynamicSchema);
+    }
+    
+    if (isOpen) {
+      loadData();
       form.reset({
         amount: '' as unknown as number,
         method: '',
@@ -198,10 +149,6 @@ export default function WithdrawalDialog({
         branchName: "",
         accountNumber: "",
       });
-
-      // @ts-ignore
-      form.resolver = zodResolver(dynamicSchema);
-
     }
   }, [isOpen, form]);
   
@@ -215,6 +162,8 @@ export default function WithdrawalDialog({
         if (signedUpUser) {
             const userData = JSON.parse(signedUpUser);
             form.setValue(fieldNumber, userData.mobile || "");
+        } else if (currentUser) {
+            form.setValue(fieldNumber, currentUser.mobile);
         }
     } else {
         form.setValue(fieldNumber, "");

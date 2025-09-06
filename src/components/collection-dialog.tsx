@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,11 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Package, Building, MapPin } from "lucide-react";
 import RequestDeliveryDialog from "./request-delivery-dialog";
+import { getUserData } from "@/lib/data";
 
-// Mock data
-const MOCK_USER_DATA = {
-  points: 1572,
-};
 
 interface CollectionDialogProps {
   isOpen: boolean;
@@ -28,7 +25,17 @@ export default function CollectionDialog({
 }: CollectionDialogProps) {
   const [collectionType, setCollectionType] = useState<"delivery" | "in-person" | null>(null);
   const [isRequestDeliveryDialogOpen, setIsRequestDeliveryDialogOpen] = useState(false);
-  const userPoints = MOCK_USER_DATA.points;
+  const [userPoints, setUserPoints] = useState(0);
+
+  useEffect(() => {
+    async function loadData() {
+        const user = await getUserData();
+        setUserPoints(user.points);
+    }
+    if (isOpen) {
+        loadData();
+    }
+  }, [isOpen]);
 
   const handleClose = () => {
     setIsOpen(false);

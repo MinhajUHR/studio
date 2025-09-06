@@ -1,18 +1,14 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CircleDollarSign, Star, Wallet } from "lucide-react";
 import { AnimatedNumber } from "./animated-number";
+import type { User, AppData } from "@/lib/data";
+import { getUserData, getAppData } from "@/lib/data";
+import { Skeleton } from "./ui/skeleton";
 
-// Mock data, in a real app this would come from an API
-const MOCK_USER_DATA = {
-  points: 1572,
-};
-const MOCK_APP_DATA = {
-  todaysValue: 0.05,
-};
 
 const MetricCard = ({ title, value, icon: Icon, ...props }) => {
   return (
@@ -31,10 +27,33 @@ const MetricCard = ({ title, value, icon: Icon, ...props }) => {
 };
 
 export default function UserDashboard() {
-  const [userPoints] = useState(MOCK_USER_DATA.points);
-  const [todaysValue] = useState(MOCK_APP_DATA.todaysValue);
+  const [userData, setUserData] = useState<User | null>(null);
+  const [appData, setAppData] = useState<AppData | null>(null);
 
-  const totalEarnings = userPoints * todaysValue;
+  useEffect(() => {
+    async function fetchData() {
+      const [user, app] = await Promise.all([getUserData(), getAppData()]);
+      setUserData(user);
+      setAppData(app);
+    }
+    fetchData();
+  }, []);
+  
+
+  if (!userData || !appData) {
+     return (
+       <div className="space-y-4">
+         <Skeleton className="h-8 w-1/4" />
+         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+         </div>
+       </div>
+    );
+  }
+
+  const totalEarnings = userData.points * appData.todaysValue;
 
   return (
     <>
@@ -42,14 +61,14 @@ export default function UserDashboard() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <MetricCard
           title="Today's Value"
-          value={todaysValue}
+          value={appData.todaysValue}
           prefix="৳"
           decimals={4}
           icon={CircleDollarSign}
         />
         <MetricCard
           title="Your Points"
-          value={userPoints}
+          value={userData.points}
           decimals={0}
           icon={Star}
         />
