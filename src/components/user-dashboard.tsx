@@ -1,9 +1,19 @@
+
 "use client";
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CircleDollarSign, Star, Wallet } from "lucide-react";
+import { CircleDollarSign, Star, Wallet, History } from "lucide-react";
 import { AnimatedNumber } from "./animated-number";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
 
 // Mock data, in a real app this would come from an API
 const MOCK_USER_DATA = {
@@ -12,6 +22,28 @@ const MOCK_USER_DATA = {
 const MOCK_APP_DATA = {
   todaysValue: 0.05,
 };
+
+const MOCK_WITHDRAWAL_HISTORY = [
+  {
+    date: "2024-08-15",
+    amount: 50.75,
+    method: "bKash",
+    status: "Done",
+  },
+  {
+    date: "2024-09-01",
+    amount: 120.0,
+    method: "Bank Transfer",
+    status: "Processing",
+  },
+  {
+    date: "2024-07-20",
+    amount: 35.5,
+    method: "Nagad",
+    status: "Done",
+  },
+];
+
 
 const MetricCard = ({ title, value, icon: Icon, ...props }) => {
   return (
@@ -59,6 +91,44 @@ export default function UserDashboard() {
           icon={Wallet}
         />
       </div>
+
+      <Card className="mt-6">
+        <CardHeader>
+           <div className="flex items-center gap-2">
+            <History className="h-5 w-5 text-primary" />
+            <CardTitle>Withdrawal History</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Date</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Method</TableHead>
+                <TableHead className="text-right">Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {MOCK_WITHDRAWAL_HISTORY.map((item, index) => (
+                <TableRow key={index}>
+                  <TableCell>{item.date}</TableCell>
+                  <TableCell>৳{item.amount.toFixed(2)}</TableCell>
+                  <TableCell>{item.method}</TableCell>
+                  <TableCell className="text-right">
+                    <Badge
+                      variant={item.status === "Done" ? "default" : "secondary"}
+                      className={item.status === 'Done' ? 'bg-primary/80' : 'bg-accent/80 text-accent-foreground'}
+                    >
+                      {item.status}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </>
   );
 }
