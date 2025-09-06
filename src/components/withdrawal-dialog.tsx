@@ -35,6 +35,7 @@ import { Loader2 } from "lucide-react";
 import { AnimatedNumber } from "./animated-number";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Terminal } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 
 // Mock data for user points and today's value
 const MOCK_USER_DATA = {
@@ -46,7 +47,7 @@ const MOCK_APP_DATA = {
 
 const MIN_WITHDRAWAL_AMOUNT = 20;
 
-const withdrawalSchema = z.object({
+const baseSchema = z.object({
   amount: z.coerce
     .number()
     .positive("Amount must be positive.")
@@ -56,7 +57,23 @@ const withdrawalSchema = z.object({
       "Cannot withdraw more than your earnings."
     ),
   method: z.string().min(1, "Please select a withdrawal method."),
+  bkashNumber: z.string().optional(),
+  bkashNumberSource: z.enum(["bio", "other"]).optional(),
 });
+
+const withdrawalSchema = baseSchema.refine(
+  (data) => {
+    if (data.method === "bkash") {
+      return !!data.bkashNumber && data.bkashNumber.length > 0;
+    }
+    return true;
+  },
+  {
+    message: "bKash number is required.",
+    path: ["bkashNumber"],
+  }
+);
+
 
 type WithdrawalFormValues = z.infer<typeof withdrawalSchema>;
 
@@ -78,33 +95,68 @@ export default function WithdrawalDialog({
     defaultValues: {
       amount: '' as unknown as number,
       method: "",
+      bkashNumber: "",
+      bkashNumberSource: undefined,
     },
   });
+
+  const selectedMethod = form.watch("method");
 
   useEffect(() => {
     if (isOpen) {
       const earnings = MOCK_USER_DATA.points * MOCK_APP_DATA.todaysValue;
       setTotalEarnings(earnings);
       
-      const schema = z.object({
-        amount: z.coerce
-          .number()
-          .positive("Amount must be positive.")
-          .min(MIN_WITHDRAWAL_AMOUNT, `Minimum withdrawal amount is ৳${MIN_WITHDRAWAL_AMOUNT}.`)
-          .max(earnings, "Cannot withdraw more than your earnings."),
-        method: z.string().min(1, "Please select a withdrawal method."),
-      });
+      const dynamicSchema = baseSchema.refine(
+        (data) => {
+           if (data.method === "bkash") {
+               return !!data.bkashNumber && data.bkashNumber.length >= 11;
+           }
+           return true;
+        },
+        {
+           message: "Please enter a valid bKash number.",
+           path: ["bkashNumber"],
+        }
+      ).refine(
+        (data) => {
+          if (data.amount > earnings) {
+            return false;
+          }
+          return true;
+        },
+        {
+          message: "Cannot withdraw more than your earnings.",
+          path: ["amount"],
+        }
+      );
 
       form.reset({
         amount: '' as unknown as number,
         method: '',
+        bkashNumber: '',
+        bkashNumberSource: undefined,
       });
 
       // @ts-ignore
-      form.resolver = zodResolver(schema);
+      form.resolver = zodResolver(dynamicSchema);
 
     }
   }, [isOpen, form]);
+  
+  const handleBkashSourceChange = (value: "bio" | "other") => {
+    form.setValue("bkashNumberSource", value);
+    if(value === 'bio') {
+        const signedUpUser = localStorage.getItem("signedUpUser");
+        if (signedUpUser) {
+            const userData = JSON.parse(signedUpUser);
+            form.setValue("bkashNumber", userData.mobile || "");
+        }
+    } else {
+        form.setValue("bkashNumber", "");
+    }
+  }
+
 
   const onSubmit = (data: WithdrawalFormValues) => {
     setIsLoading(true);
@@ -188,6 +240,66 @@ export default function WithdrawalDialog({
                     </FormItem>
                   )}
                 />
+                
+                {selectedMethod === 'bkash' && (
+                  <div className="p-4 border rounded-md space-y-4 animate-in fade-in-50">
+                     <FormField
+                      control={form.control}
+                      name="bkashNumberSource"
+                      render={({ field }) => (
+                        <FormItem className="space-y-3">
+                          <FormLabel>bKash Number Source</FormLabel>
+                           <FormControl>
+                            <RadioGroup
+                              onValueChange={handleBkashSourceChange}
+                              defaultValue={field.value}
+                              className="flex flex-col space-y-1"
+                            >
+                              <FormItem className="flex items-center space-x-3 space-y-0">
+                                <FormControl>
+                                  <RadioGroupItem value="bio" />
+                                </FormControl>
+                                <FormLabel className="font-normal">
+                                  Use number from my bio
+                                </FormLabel>
+                              </FormItem>
+                              <FormItem className="flex items-center space-x-3 space-y-0">
+                                <FormControl>
+                                  <RadioGroupItem value="other" />
+                                </FormControl>
+                                <FormLabel className="font-normal">
+                                   Use another number
+                                </FormLabel>
+                              </FormItem>
+                            </RadioGroup>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {form.watch("bkashNumberSource") && (
+                      <FormField
+                        control={form.control}
+                        name="bkashNumber"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>bKash Mobile Number</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="Enter bKash number" 
+                                {...field} 
+                                readOnly={form.watch("bkashNumberSource") === 'bio'}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                  </div>
+                )}
+
                 <DialogFooter>
                   <Button type="submit" disabled={isLoading}>
                     {isLoading && (
