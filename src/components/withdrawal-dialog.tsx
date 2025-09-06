@@ -107,7 +107,7 @@ export default function WithdrawalDialog({
     setTimeout(() => {
       toast({
         title: "Withdrawal Successful",
-        description: `Your request to withdraw $${data.amount.toFixed(2)} has been processed.`,
+        description: `Your request to withdraw ৳${data.amount.toFixed(2)} has been processed.`,
       });
       setIsLoading(false);
       setIsOpen(false);
@@ -128,7 +128,7 @@ export default function WithdrawalDialog({
             <div className="p-4 rounded-lg bg-secondary text-center">
                 <div className="text-sm text-secondary-foreground font-medium">Your Total Earnings</div>
                 <div className="text-3xl font-bold font-headline text-primary">
-                    <AnimatedNumber value={totalEarnings} prefix="$" />
+                    <AnimatedNumber value={totalEarnings} prefix="৳" />
                 </div>
             </div>
           <Form {...form}>

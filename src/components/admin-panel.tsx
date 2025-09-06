@@ -58,7 +58,7 @@ export default function AdminPanel() {
     setCurrentValue(values.newValue);
     toast({
       title: "Success",
-      description: `Today's Value has been updated to $${values.newValue}.`,
+      description: `Today's Value has been updated to ৳${values.newValue}.`,
     });
   };
 
@@ -106,7 +106,7 @@ export default function AdminPanel() {
           </CardHeader>
           <CardContent>
             <p className="text-4xl font-bold font-headline text-primary">
-              ${currentValue.toFixed(4)}
+              ৳{currentValue.toFixed(4)}
             </p>
             <p className="text-xs text-muted-foreground">per point</p>
           </CardContent>
@@ -183,7 +183,7 @@ export default function AdminPanel() {
             <div className="p-4 border rounded-lg bg-secondary space-y-3 animate-in fade-in-50">
               <p className="text-sm text-secondary-foreground">Suggested Value:</p>
               <p className="text-3xl font-bold text-primary font-headline">
-                ${suggestion.suggestedValue.toFixed(4)}
+                ৳{suggestion.suggestedValue.toFixed(4)}
               </p>
               <p className="text-sm text-secondary-foreground">Reasoning:</p>
               <p className="text-sm text-muted-foreground italic">

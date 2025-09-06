@@ -42,7 +42,7 @@ export default function UserDashboard() {
         <MetricCard
           title="Today's Value"
           value={todaysValue}
-          prefix="$"
+          prefix="৳"
           decimals={4}
           icon={CircleDollarSign}
         />
@@ -55,7 +55,7 @@ export default function UserDashboard() {
         <MetricCard
           title="Total Earnings"
           value={totalEarnings}
-          prefix="$"
+          prefix="৳"
           icon={Wallet}
         />
       </div>
