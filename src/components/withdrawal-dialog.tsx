@@ -61,6 +61,9 @@ const baseSchema = z.object({
   bkashNumberSource: z.enum(["bio", "other"]).optional(),
   nagadNumber: z.string().optional(),
   nagadNumberSource: z.enum(["bio", "other"]).optional(),
+  bankName: z.string().optional(),
+  branchName: z.string().optional(),
+  accountNumber: z.string().optional(),
 });
 
 const withdrawalSchema = baseSchema.superRefine((data, ctx) => {
@@ -96,6 +99,17 @@ const withdrawalSchema = baseSchema.superRefine((data, ctx) => {
         });
       }
     }
+    if (data.method === 'bank') {
+      if (!data.bankName) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Bank name is required.', path: ['bankName'] });
+      }
+      if (!data.branchName) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Branch name is required.', path: ['branchName'] });
+      }
+      if (!data.accountNumber) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Account number is required.', path: ['accountNumber'] });
+      }
+    }
 });
 
 
@@ -122,7 +136,10 @@ export default function WithdrawalDialog({
       bkashNumber: "",
       bkashNumberSource: undefined,
       nagadNumber: "",
-      nagadNumberSource: undefined
+      nagadNumberSource: undefined,
+      bankName: "",
+      branchName: "",
+      accountNumber: "",
     },
   });
 
@@ -150,6 +167,17 @@ export default function WithdrawalDialog({
              ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Please enter a valid Nagad number.", path: ["nagadNumber"] });
            }
         }
+        if (data.method === 'bank') {
+            if (!data.bankName) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Bank name is required.', path: ['bankName'] });
+            }
+            if (!data.branchName) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Branch name is required.', path: ['branchName'] });
+            }
+            if (!data.accountNumber) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Account number is required.', path: ['accountNumber'] });
+            }
+        }
         if (data.amount > earnings) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
@@ -165,7 +193,10 @@ export default function WithdrawalDialog({
         bkashNumber: '',
         bkashNumberSource: undefined,
         nagadNumber: "",
-        nagadNumberSource: undefined
+        nagadNumberSource: undefined,
+        bankName: "",
+        branchName: "",
+        accountNumber: "",
       });
 
       // @ts-ignore
@@ -263,7 +294,10 @@ export default function WithdrawalDialog({
                           form.setValue('bkashNumber', '');
                           form.setValue('nagadNumberSource', undefined);
                           form.setValue('nagadNumber', '');
-                          form.clearErrors(['bkashNumber', 'bkashNumberSource', 'nagadNumber', 'nagadNumberSource']);
+                          form.setValue('bankName', '');
+                          form.setValue('branchName', '');
+                          form.setValue('accountNumber', '');
+                          form.clearErrors(['bkashNumber', 'bkashNumberSource', 'nagadNumber', 'nagadNumberSource', 'bankName', 'branchName', 'accountNumber']);
                       }} defaultValue={field.value}>
                           <FormControl>
                               <SelectTrigger>
@@ -398,6 +432,50 @@ export default function WithdrawalDialog({
                     )}
                   </div>
                 )}
+                 
+                 {selectedMethod === 'bank' && (
+                  <div className="p-4 border rounded-md space-y-4 animate-in fade-in-50">
+                    <FormField
+                      control={form.control}
+                      name="bankName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Bank Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g., City Bank" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="branchName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Branch Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g., Gulshan Avenue" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="accountNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Account Number</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Enter your account number" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                )}
 
 
                 <DialogFooter>
@@ -416,4 +494,3 @@ export default function WithdrawalDialog({
     </Dialog>
   );
 }
-
