@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, type ReactNode, useCallback } from "react";
+import React, { useEffect, useState, type ReactNode, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
