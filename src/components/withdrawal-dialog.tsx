@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -32,6 +33,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { AnimatedNumber } from "./animated-number";
+import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
+import { Terminal } from "lucide-react";
 
 // Mock data for user points and today's value
 const MOCK_USER_DATA = {
@@ -41,10 +44,13 @@ const MOCK_APP_DATA = {
   todaysValue: 0.05,
 };
 
+const MIN_WITHDRAWAL_AMOUNT = 20;
+
 const withdrawalSchema = z.object({
   amount: z.coerce
     .number()
     .positive("Amount must be positive.")
+    .min(MIN_WITHDRAWAL_AMOUNT, `Minimum withdrawal amount is ৳${MIN_WITHDRAWAL_AMOUNT}.`)
     .max(
       MOCK_USER_DATA.points * MOCK_APP_DATA.todaysValue,
       "Cannot withdraw more than your earnings."
@@ -77,7 +83,6 @@ export default function WithdrawalDialog({
 
   useEffect(() => {
     if (isOpen) {
-      // In a real app, you'd fetch this from your backend
       const earnings = MOCK_USER_DATA.points * MOCK_APP_DATA.todaysValue;
       setTotalEarnings(earnings);
       
@@ -85,6 +90,7 @@ export default function WithdrawalDialog({
         amount: z.coerce
           .number()
           .positive("Amount must be positive.")
+          .min(MIN_WITHDRAWAL_AMOUNT, `Minimum withdrawal amount is ৳${MIN_WITHDRAWAL_AMOUNT}.`)
           .max(earnings, "Cannot withdraw more than your earnings."),
         method: z.string().min(1, "Please select a withdrawal method."),
       });
@@ -111,9 +117,10 @@ export default function WithdrawalDialog({
       });
       setIsLoading(false);
       setIsOpen(false);
-      // In a real app, you would update the user's points/earnings here
     }, 1500);
   };
+
+  const canWithdraw = totalEarnings >= MIN_WITHDRAWAL_AMOUNT;
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -131,56 +138,67 @@ export default function WithdrawalDialog({
                     <AnimatedNumber value={totalEarnings} prefix="৳" />
                 </div>
             </div>
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="space-y-4"
-            >
-              <FormField
-                control={form.control}
-                name="amount"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Amount</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" placeholder="e.g., 50.00" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="method"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Withdrawal Method</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select a method" />
-                            </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                            <SelectItem value="bkash">bKash</SelectItem>
-                            <SelectItem value="nagad">Nagad</SelectItem>
-                            <SelectItem value="bank">Bank Transfer</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <DialogFooter>
-                <Button type="submit" disabled={isLoading}>
-                  {isLoading && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          
+          {!canWithdraw ? (
+             <Alert>
+                <Terminal className="h-4 w-4" />
+                <AlertTitle>Withdrawal Requirement</AlertTitle>
+                <AlertDescription>
+                  You need at least ৳{MIN_WITHDRAWAL_AMOUNT} in earnings to make a withdrawal request.
+                </AlertDescription>
+            </Alert>
+          ) : (
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-4"
+              >
+                <FormField
+                  control={form.control}
+                  name="amount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Amount</FormLabel>
+                      <FormControl>
+                        <Input type="number" step="0.01" placeholder="e.g., 50.00" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
                   )}
-                  {isLoading ? "Processing..." : "Withdraw"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
+                />
+                <FormField
+                  control={form.control}
+                  name="method"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Withdrawal Method</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                              <SelectTrigger>
+                                  <SelectValue placeholder="Select a method" />
+                              </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                              <SelectItem value="bkash">bKash</SelectItem>
+                              <SelectItem value="nagad">Nagad</SelectItem>
+                              <SelectItem value="bank">Bank Transfer</SelectItem>
+                          </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <DialogFooter>
+                  <Button type="submit" disabled={isLoading}>
+                    {isLoading && (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    )}
+                    {isLoading ? "Processing..." : "Withdraw"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          )}
         </div>
       </DialogContent>
     </Dialog>
