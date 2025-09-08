@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Recycle } from "lucide-react";
+import { Loader2, Leaf } from "lucide-react";
 import { addUser } from "@/lib/data";
 
 export default function SignupPage() {
@@ -67,7 +67,7 @@ export default function SignupPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="flex justify-center items-center mb-4">
-            <Recycle className="h-12 w-12 text-primary" />
+            <Leaf className="h-12 w-12 text-primary" />
           </div>
           <CardTitle className="text-3xl font-bold font-headline text-primary">
             Create an Account
