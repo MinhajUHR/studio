@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AdminDashboardMetrics from '@/components/admin-dashboard-metrics';
 import { Button } from '@/components/ui/button';
-import { LogOut, Recycle } from 'lucide-react';
+import { LogOut, Leaf } from 'lucide-react';
 import UsersTable from '@/components/users-table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import WithdrawalRequestsTable from '@/components/withdrawal-requests-table';
@@ -49,7 +49,7 @@ export default function AdminDashboardPage() {
         <div className="flex min-h-screen w-full flex-col bg-background">
             <header className="sticky top-0 flex h-16 items-center justify-between gap-4 border-b bg-card px-4 md:px-6 z-10">
                 <div className="flex items-center gap-2 text-lg font-semibold md:text-base">
-                    <Recycle className="h-6 w-6 text-primary" />
+                    <Leaf className="h-6 w-6 text-primary" />
                     <span className="text-xl font-bold text-primary font-headline">
                         বাঁচো - Admin
                     </span>
