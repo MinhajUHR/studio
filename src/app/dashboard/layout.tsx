@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Hand, Landmark, LogOut, User, Recycle, History } from "lucide-react";
+import { Hand, Landmark, LogOut, User, Leaf, History } from "lucide-react";
 import UpdateBioDialog from "@/components/update-bio-dialog";
 import WithdrawalDialog from "@/components/withdrawal-dialog";
 import CollectionDialog from "@/components/collection-dialog";
@@ -93,7 +93,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen w-full flex-col bg-background">
         <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 z-10">
           <div className="flex items-center gap-2 text-lg font-semibold md:text-base">
-            <Recycle className="h-6 w-6 text-primary" />
+            <Leaf className="h-6 w-6 text-primary" />
             <span className="text-xl font-bold text-primary font-headline">
               বাঁচো
             </span>
