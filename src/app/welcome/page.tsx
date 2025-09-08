@@ -4,7 +4,7 @@
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Recycle, Shield, User } from "lucide-react";
+import { ArrowRight, Leaf, Shield, User } from "lucide-react";
 import Link from "next/link";
 
 export default function WelcomePage() {
@@ -13,7 +13,7 @@ export default function WelcomePage() {
     return (
         <main className="flex min-h-screen flex-col items-center justify-center p-4 bg-background">
              <div className="flex justify-center items-center mb-6">
-                <Recycle className="h-12 w-12 text-primary" />
+                <Leaf className="h-12 w-12 text-primary" />
              </div>
              <h1 className="text-4xl font-bold font-headline text-primary mb-2">Welcome to বাঁচো</h1>
              <p className="text-muted-foreground mb-8">Please select your portal to continue.</p>
